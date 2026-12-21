@@ -11,7 +11,7 @@ const { title, pageTitle = title, lead, links = [] } = Astro.props
 ---
 
 <Site title={pageTitle} description={lead}>
-  <div class="narrow">
+  <div class="narrow guide-page">
     <a href="/" class="crumb">
       <ArrowLeft size={16} aria-hidden="true" /> 中转站导航
     </a>
@@ -30,9 +30,13 @@ const { title, pageTitle = title, lead, links = [] } = Astro.props
   </div>
 </Site>
 <style is:global>
+  .guide-page h1 {
+    font-size: clamp(28px, 3vw, 40px);
+  }
+  .guide-page h1 + p,
   .guide {
-    font-size: 15px;
-    line-height: 1.9;
+    font-size: 16px;
+    line-height: 1.8;
   }
   .guide section {
     scroll-margin-top: 20px;
@@ -44,6 +48,7 @@ const { title, pageTitle = title, lead, links = [] } = Astro.props
     padding-top: 24px;
   }
   .guide h2 {
+    font-size: 20px;
     display: flex;
     align-items: center;
     gap: 11px;
@@ -55,6 +60,9 @@ const { title, pageTitle = title, lead, links = [] } = Astro.props
     width: 4px;
     background: var(--accent);
     border-radius: 3px;
+  }
+  .guide h3 {
+    font-size: 18px;
   }
   .guide p + p {
     margin-top: 12px;
@@ -82,7 +90,7 @@ const { title, pageTitle = title, lead, links = [] } = Astro.props
   }
   .guide-nav a {
     padding: 5px 12px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     background: var(--soft);
     color: var(--accent);
