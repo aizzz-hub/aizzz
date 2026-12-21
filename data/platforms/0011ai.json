@@ -1,0 +1,23 @@
+{
+  "name": "0011.ai",
+  "description": "提供 Claude Code 和 Codex 的接入配置指南。",
+  "tags": ["Claude Code", "Codex"],
+  "homepage": "https://3366.ai/",
+  "redirectHosts": ["0011.ai"],
+  "resources": [
+    {
+      "label": "Claude Code 接入",
+      "url": "https://3366.ai/zh/docs/claude-code"
+    },
+    {
+      "label": "Codex 接入",
+      "url": "https://3366.ai/zh/docs/codex"
+    }
+  ],
+  "source": "https://3366.ai/zh/docs/claude-code",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://3366.ai/"
+  }
+}

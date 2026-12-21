@@ -1,0 +1,18 @@
+[Unit]
+Description=AIZZZ approved endpoint observations
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=aizzz
+WorkingDirectory=/opt/aizzz
+EnvironmentFile=/etc/aizzz/monitor.env
+ExecStart=/usr/bin/node scripts/monitor.ts --node
+TimeoutStartSec=30min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/aizzz/.monitor
+UMask=0077

@@ -1,0 +1,36 @@
+---
+import type { RecordEntry } from '../lib/platform'
+import { rotation } from '../lib/directory'
+interface Props {
+  entry: RecordEntry
+}
+const {
+  entry: { id, data },
+} = Astro.props
+const initials = data.name.match(/[A-Z]/g)?.slice(0, 2).join('') || data.name.slice(0, 1)
+const colors = [
+  '#624bda',
+  '#237a9b',
+  '#2464ce',
+  '#17816f',
+  '#9145cc',
+  '#bf5932',
+  '#394861',
+  '#b44469',
+  '#4652af',
+]
+---
+
+<span class="identity">
+  <span
+    class="avatar"
+    style={{ backgroundColor: colors[rotation('color', id) % colors.length] }}
+    aria-hidden="true"
+  >
+    {initials}
+  </span>
+  <span>
+    <strong>{data.name}</strong>
+    <span class="host">{new URL(data.homepage).hostname}</span>
+  </span>
+</span>

@@ -1,0 +1,13 @@
+{
+  "name": "AionRouter",
+  "description": "提供多模型 API，可在模型广场对比价格和功能。",
+  "tags": ["多模型聚合"],
+  "homepage": "https://router.aionclaw.ai/",
+  "resources": [{ "label": "模型广场", "url": "https://router.aionclaw.ai/pricing" }],
+  "source": "https://router.aionclaw.ai/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://router.aionclaw.ai/"
+  }
+}

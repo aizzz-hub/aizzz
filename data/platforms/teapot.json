@@ -1,0 +1,22 @@
+{
+  "name": "Teapot Router",
+  "description": "提供模型实验区、价格记录和开发文档。",
+  "tags": ["模型路由", "开发文档"],
+  "homepage": "https://teapotrouter.com/",
+  "resources": [
+    {
+      "label": "快速开始",
+      "url": "https://teapotrouter.com/zh/docs/getting-started"
+    },
+    {
+      "label": "计费说明",
+      "url": "https://teapotrouter.com/zh/docs/billing"
+    }
+  ],
+  "source": "https://teapotrouter.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://teapotrouter.com/"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "36524API",
+  "description": "提供兼容 OpenAI 的接口，可接入对话、图片和视频模型。",
+  "tags": ["OpenAI 兼容", "多模态"],
+  "homepage": "https://36524api.top/",
+  "resources": [
+    {
+      "label": "接入文档",
+      "url": "https://36524api.top/about"
+    }
+  ],
+  "source": "https://36524api.top/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://36524api.top/"
+  }
+}

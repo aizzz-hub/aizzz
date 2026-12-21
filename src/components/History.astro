@@ -1,0 +1,199 @@
+---
+import Status from './Status.astro'
+interface Props {
+  kind: 'homepage' | 'api'
+  url: string
+  quick: boolean
+  comparison?: boolean
+}
+const { kind, url, quick, comparison } = Astro.props
+const api = kind === 'api'
+---
+
+<section
+  class="observations"
+  data-kind={kind}
+  data-url={url}
+  data-comparison={comparison ? 'true' : undefined}
+  hidden
+>
+  <div class="flex line">
+    <h2>{api ? '公开 API 入口' : '官网访问记录'}</h2>
+    <Status state="unknown" />
+  </div>
+  {api && <p class="endpoint">{url}</p>}
+  <dl class="observed">
+    <div>
+      <dt>最近检测</dt>
+      <dd data-time></dd>
+    </div>
+    <div>
+      <dt>最近可达</dt>
+      <dd data-success></dd>
+    </div>
+  </dl>
+  <p class="caption" data-source></p>
+  {quick && <p class="latest"></p>}
+  <p data-warning hidden></p>
+  {!quick && (
+    <>
+      <p class="caption" data-load>
+        正在读取历史记录…
+      </p>
+      <div class="history" hidden>
+        <div class="line flex">
+          <strong>近 30 天</strong>
+          <span data-ratio></span>
+        </div>
+        <template>
+          <input type="radio" name={'days-' + (comparison ? 'comparison' : kind)} />
+          <div class="day-info">
+            <b></b>
+          </div>
+        </template>
+        <div class="days"></div>
+        <div class="flex line ends">
+          <span></span>
+          <span></span>
+        </div>
+        <div class="legend caption">
+          <span data-tone="good">可达</span>
+          <span data-tone="bad">有失败</span>
+          <span data-tone="limit">受限或跳转</span>
+          <span data-tone="none">缺测</span>
+        </div>
+        <p class="caption" data-stats></p>
+      </div>
+    </>
+  )}
+</section>
+<style>
+  .observations .line {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .observations h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .endpoint {
+    overflow-wrap: anywhere;
+  }
+  .observed {
+    margin: 16px 0 8px;
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    font-variant-numeric: tabular-nums;
+  }
+  .observed dt,
+  .caption,
+  .ends {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .observed dd {
+    font-weight: 600;
+  }
+  .latest {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .history {
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    margin-top: 14px;
+    font-size: 13px;
+  }
+  .days {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    margin: 12px 0 6px;
+  }
+
+  .legend {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .legend span::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--tone);
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  }
+  [data-tone='none'] {
+    --tone: var(--line);
+  }
+  .days input {
+    appearance: none;
+    cursor: pointer;
+    min-width: 0;
+    width: auto;
+    padding: 0;
+    height: 34px;
+    margin: 0 1px;
+    border-radius: 4px;
+    background: var(--tone);
+    display: grid;
+    place-items: center;
+    font: 500 11px/1.2 system-ui;
+    color: var(--digit, var(--muted));
+  }
+  .days input::after {
+    content: attr(data-day);
+  }
+  [data-tone='good'] {
+    --tone: light-dark(#bdeedd, #195341);
+    --digit: light-dark(#035239, #c1f8da);
+  }
+  [data-tone='bad'] {
+    --tone: light-dark(#ffd5df, #722d40);
+    --digit: light-dark(#921236, #ffedf0);
+  }
+  [data-tone='limit'] {
+    --tone: light-dark(#ffe3a5, #624316);
+    --digit: light-dark(#703600, #fff0ca);
+  }
+  .days input:checked,
+  .days input:hover {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .days input:not(:checked) + .day-info {
+    display: none;
+  }
+  .day-info {
+    grid-column: 1/-1;
+    grid-row: 2;
+    background: var(--surface);
+    border-radius: 10px;
+    margin: 10px 0 4px;
+    padding: 10px 12px;
+    line-height: 1.9;
+    max-height: 190px;
+    overflow: auto;
+  }
+  @media (max-width: 820px) {
+    .history {
+      padding: 12px;
+    }
+    .days {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px 2px;
+    }
+    .day-info {
+      grid-row: 4;
+    }
+  }
+</style>

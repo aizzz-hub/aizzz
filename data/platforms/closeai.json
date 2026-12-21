@@ -1,0 +1,22 @@
+{
+  "name": "CloseAI",
+  "description": "面向企业与科研团队提供模型接口代理服务。",
+  "tags": ["企业接入", "API 中转"],
+  "homepage": "https://www.closeai-asia.com/",
+  "resources": [
+    {
+      "label": "快速接入",
+      "url": "https://doc.closeai-asia.com/tutorial/library.html"
+    },
+    {
+      "label": "常见问题",
+      "url": "https://doc.closeai-asia.com/tutorial/qa.html"
+    }
+  ],
+  "source": "https://www.closeai-asia.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://www.closeai-asia.com/"
+  }
+}

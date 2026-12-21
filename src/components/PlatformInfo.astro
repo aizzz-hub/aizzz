@@ -1,0 +1,136 @@
+---
+import type { CatalogEntry } from '../lib/catalog'
+import { comparisonUrl, monitorUrl } from '../lib/monitor-url'
+import History from './History.astro'
+import Status from './Status.astro'
+import Identity from './Identity.astro'
+import Visit from './Visit.astro'
+import { ExternalLink } from '@lucide/astro'
+import DirectoryIcon from './DirectoryIcon.astro'
+interface Props {
+  entry: CatalogEntry
+  quick?: boolean
+}
+const { entry, quick = false } = Astro.props
+const { id, data: p } = entry
+---
+
+<div class="platform-info" data-platform={id} data-manual={p.notice?.kind}>
+  <div class="flex line">
+    <Identity entry={entry} />
+    <Status state={entry.state} />
+  </div>
+  <p>{p.description}</p>
+  <div class="tags">
+    {p.tags.map((tag) => (
+      <span>{tag}</span>
+    ))}
+  </div>
+  <dl class="facts">
+    <div>
+      <dt>首次收录</dt>
+      <dd>{p.listed}</dd>
+    </div>
+    <div>
+      <dt>来源核对</dt>
+      <dd>{p.verified}</dd>
+    </div>
+  </dl>
+  {p.archive && (
+    <p class="notice">
+      已归档 · {p.archive.date} · {p.archive.reason}
+    </p>
+  )}
+  {p.notice && (
+    <p class="notice">
+      <strong>{p.notice.kind === 'review' ? '待核实' : '维护中'}</strong> · {p.notice.date} ·{' '}
+      {p.notice.reason}{' '}
+      <a href={p.notice.source} target="_blank" rel="noopener noreferrer">
+        公开依据
+      </a>
+    </p>
+  )}
+  {monitorUrl && p.monitor && !p.notice && !p.archive && (
+    <p class="notice" data-auto-review hidden></p>
+  )}
+  <div class="resource-links">
+    <Visit platform={p} />
+    {!p.archive &&
+      p.resources.slice(0, quick ? 1 : undefined).map((r) => (
+        <a href={r.url} target="_blank" rel="noopener noreferrer">
+          {r.label}
+          {r.login ? '（需登录）' : ''}
+          <DirectoryIcon name="external" />
+        </a>
+      ))}
+    {!quick &&
+      !p.archive &&
+      p.backups.map((url) => (
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          备用入口 · {new URL(url).hostname}
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      ))}
+  </div>
+  {!p.archive && (
+    <>
+      <section data-placeholder>
+        <h2>{comparisonUrl && p.monitor ? '官网访问记录 · 主节点' : '官网访问记录'}</h2>
+        <p>
+          {monitorUrl && p.monitor
+            ? '启用 JavaScript 查看最新检测记录。'
+            : '暂无检测记录。我们核对了公开资料，未测试模型调用。'}
+        </p>
+      </section>
+      {monitorUrl && p.monitor && <History kind="homepage" url={p.homepage} quick={quick} />}
+      {comparisonUrl && p.monitor && (
+        <>
+          <p data-comparison-message hidden></p>
+          <History kind="homepage" url={p.homepage} quick={quick} comparison />
+        </>
+      )}
+      {monitorUrl && p.monitor?.api && <History kind="api" url={p.monitor.api} quick={quick} />}
+      <section>
+        <a class="action-link" href="/rules/#monitor">
+          <DirectoryIcon name="rules" />
+          查看检测规则
+        </a>
+      </section>
+    </>
+  )}
+  {!quick && p.former.length > 0 && (
+    <section>
+      <h2>历史域名</h2>
+      {p.former.map((old) => (
+        <p>
+          {old.host} · {old.date} · {old.reason}
+        </p>
+      ))}
+    </section>
+  )}
+  {!quick && (
+    <section>
+      <h2>资料来源</h2>
+      {p.archive ? (
+        <p>{p.source}</p>
+      ) : (
+        <a class="source" href={p.source} target="_blank" rel="noopener noreferrer">
+          {p.source}
+          <ExternalLink size={15} aria-hidden="true" />
+        </a>
+      )}
+    </section>
+  )}
+  <div class="info-end flex">
+    {quick && (
+      <a class="action-link" href={'/platform/' + id + '/'}>
+        查看完整详情
+        <DirectoryIcon name="more" />
+      </a>
+    )}
+    <a class="action-link" href={'/correct/?platform=' + id}>
+      <DirectoryIcon name="correct" />
+      信息纠错
+    </a>
+  </div>
+</div>

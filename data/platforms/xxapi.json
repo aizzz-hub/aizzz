@@ -1,0 +1,13 @@
+{
+  "name": "xxapi",
+  "description": "提供 Claude Code 和 Codex 的中转配置。",
+  "tags": ["Claude Code", "Codex"],
+  "homepage": "https://xxapi.ai/",
+  "resources": [{ "label": "使用文档", "url": "https://docs.xxapi.ai/" }],
+  "source": "https://xxapi.ai/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://xxapi.ai/"
+  }
+}

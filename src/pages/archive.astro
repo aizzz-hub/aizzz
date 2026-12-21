@@ -1,0 +1,62 @@
+---
+import { ArrowLeft, ArrowRight } from '@lucide/astro'
+import Site from '../layouts/Site.astro'
+import { monitorUrl } from '../lib/monitor-url'
+import { catalog } from '../lib/catalog'
+const entries = await catalog()
+const pending = entries.filter((entry) => entry.state === 'review' || entry.state === 'redirect')
+const platforms = entries.filter((entry) => entry.data.archive)
+---
+
+<Site
+  title="AI 中转站失效归档与待核实记录"
+  description="查询已归档的 AI 中转站、确认日期和归档原因，了解哪些入口仍待核实。可用旧域名返回目录查找平台的当前地址。"
+>
+  <div class="narrow">
+    <a class="crumb" href="/">
+      <ArrowLeft size={16} aria-hidden="true" /> 中转站导航
+    </a>
+    <h1>失效归档</h1>
+    <p>保留人工复核后的历史记录。可从首页搜索旧域名。</p>
+    {(monitorUrl || pending.length > 0) && (
+      <section class="panel" id="review" hidden={!pending.length}>
+        <h2>待核实</h2>
+        <p>这些平台还没有确认停运。点击平台名称可查看最近的检测记录和官网入口。</p>
+        {pending.map(({ id, data, state }) => (
+          <p>
+            <a href={'/platform/' + id + '/'}>{data.name}</a> ·{' '}
+            {data.notice?.reason ??
+              (state === 'redirect' ? '跳转目标需核对' : '官网连续检测失败超过 7 天')}
+          </p>
+        ))}
+        {monitorUrl &&
+          entries
+            .filter((e) => !e.data.archive && !e.data.notice && e.data.monitor)
+            .map(({ id, data }) => (
+              <p hidden data-id={id} data-homepage={data.homepage}>
+                <a href={'/platform/' + id + '/'}>{data.name}</a> · <span></span>
+              </p>
+            ))}
+      </section>
+    )}
+    <div class="panel">
+      {platforms.length ? (
+        platforms.map(({ id, data }) => (
+          <p>
+            <a href={'/platform/' + id + '/'}>{data.name}</a> · {data.archive?.date} ·{' '}
+            {data.archive?.reason}
+          </p>
+        ))
+      ) : (
+        <p>暂无已确认失效的平台。</p>
+      )}
+      <a href="/rules/#archive" class="action-link">
+        查看归档规则 <ArrowRight size={15} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</Site>
+<script>
+  import { loadReview } from '../scripts/observations'
+  void loadReview()
+</script>

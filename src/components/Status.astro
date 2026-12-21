@@ -1,0 +1,33 @@
+---
+import { labels, type State } from '../lib/availability'
+interface Props {
+  state: State
+}
+const { state } = Astro.props
+---
+
+<span class="status" data-state={state}>
+  {labels[state]}
+</span>
+<style>
+  .status[data-state='available'] {
+    background: light-dark(#e5f7ef, #17372d);
+    color: light-dark(#126548, #8de2bc);
+  }
+  .status:is(
+    [data-state='restricted'],
+    [data-state='redirect'],
+    [data-state='maintenance'],
+    [data-state='observing']
+  ) {
+    color: light-dark(#865000, #ffd49a);
+    background: light-dark(#fff4df, #433421);
+  }
+  .status:is([data-state='temporary'], [data-state='persistent'], [data-state='review']) {
+    color: light-dark(#a72841, #ffacb8);
+    background: light-dark(#ffedf0, #46222f);
+  }
+  .status[data-state]:before {
+    background: currentColor;
+  }
+</style>

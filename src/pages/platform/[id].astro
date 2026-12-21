@@ -1,0 +1,63 @@
+---
+import { ArrowLeft } from '@lucide/astro'
+import Site from '../../layouts/Site.astro'
+import PlatformInfo from '../../components/PlatformInfo.astro'
+import { catalog } from '../../lib/catalog'
+import type { CatalogEntry } from '../../lib/catalog'
+export async function getStaticPaths() {
+  return (await catalog()).map((entry) => ({ params: { id: entry.id }, props: { entry } }))
+}
+interface Props {
+  entry: CatalogEntry
+}
+const { entry } = Astro.props
+const { name, homepage, description, archive } = entry.data
+const domain = new URL(homepage).hostname
+---
+
+<Site
+  title={archive ? `${name} · 已归档` : `${name} 官网与平台资料`}
+  description={
+    archive
+      ? `${name}（${domain}）已于 ${archive.date} 归档。请核对历史记录及域名状态。${archive.reason}`
+      : `${name}（${domain}）${description} 查看官网入口、公开来源与最近核对日期。`
+  }
+>
+  <div class="narrow">
+    <a class="crumb" href={entry.data.archive ? '/archive/' : '/'}>
+      <ArrowLeft size={16} aria-hidden="true" /> {entry.data.archive ? '失效归档' : '中转站导航'}
+    </a>
+    <h1 class="sr-only">{entry.data.name}平台详情</h1>
+    <div class="panel">
+      <PlatformInfo entry={entry} />
+    </div>
+  </div>
+</Site>
+
+<script>
+  import { loadDetail } from '../../scripts/observations'
+  void loadDetail()
+  // 只在上一条历史确实是同站目录时使用原生后退，保留筛选、页码和滚动位置。
+  // 直达、在新标签打开及旧浏览器仍使用静态链接，详情网址不携带搜索条件。
+  const back = document.querySelector<HTMLAnchorElement>('.crumb')!
+  // 当前 TypeScript DOM 类型还未声明 Navigation API。
+  const browser: Window & {
+    navigation?: { currentEntry: { index: number } | null; entries(): { url: string | null }[] }
+  } = window
+  const nav = browser.navigation
+  const index = nav?.currentEntry?.index ?? 0
+  const from = nav && index > 0 ? nav.entries()[index - 1]?.url : null
+  if (
+    from &&
+    new URL(from).origin === location.origin &&
+    new URL(from).pathname === '/' &&
+    back.pathname === '/'
+  ) {
+    back.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return
+      event.preventDefault()
+      history.back()
+    })
+  }
+</script>

@@ -1,0 +1,18 @@
+{
+  "name": "GPTZZZ",
+  "description": "按分组提供 Claude、GPT 和 DeepSeek 等接口。",
+  "tags": ["模型分组", "DeepSeek"],
+  "homepage": "https://gptzzz.ai/",
+  "resources": [
+    {
+      "label": "接入文档",
+      "url": "https://gptzzz.ai/docs/"
+    }
+  ],
+  "source": "https://gptzzz.ai/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://gptzzz.ai/"
+  }
+}

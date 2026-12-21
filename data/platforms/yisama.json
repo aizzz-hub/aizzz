@@ -1,0 +1,18 @@
+{
+  "name": "YisamaAPI",
+  "description": "可调用语言模型和视频生成模型。",
+  "tags": ["多模态", "视频生成"],
+  "homepage": "https://api.yisama.asia/",
+  "resources": [
+    {
+      "label": "模型广场",
+      "url": "https://api.yisama.asia/pricing"
+    }
+  ],
+  "source": "https://api.yisama.asia/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://api.yisama.asia/"
+  }
+}

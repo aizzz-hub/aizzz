@@ -1,0 +1,18 @@
+{
+  "name": "以太中继",
+  "description": "通过统一 API 接入多种语言模型，支持图像生成。",
+  "tags": ["多模态", "图像生成"],
+  "homepage": "https://yitaizhongji.com/",
+  "resources": [
+    {
+      "label": "模型广场",
+      "url": "https://yitaizhongji.com/pricing"
+    }
+  ],
+  "source": "https://yitaizhongji.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://yitaizhongji.com/"
+  }
+}

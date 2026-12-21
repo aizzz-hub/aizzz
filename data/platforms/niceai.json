@@ -1,0 +1,16 @@
+{
+  "name": "NiceAI",
+  "description": "通过同一密钥访问 Claude、GPT、Gemini 等模型。",
+  "tags": ["多模型聚合", "Gemini"],
+  "homepage": "https://niceai.dev/",
+  "resources": [
+    { "label": "模型广场", "url": "https://niceai.dev/model-plaza" },
+    { "label": "使用文档", "url": "https://wiki.niceai.dev/" }
+  ],
+  "source": "https://niceai.dev/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://niceai.dev/"
+  }
+}

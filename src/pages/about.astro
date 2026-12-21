@@ -1,0 +1,124 @@
+---
+import Guide from '../layouts/Guide.astro'
+import { analyticsToken, repository, slogan } from '../lib/site'
+import { ExternalLink } from '@lucide/astro'
+---
+
+<Guide
+  title="关于 AIZZZ"
+  pageTitle="项目介绍、开源协作与隐私说明"
+  lead={slogan.join('') + '。从一个熟悉的域名出发，找到可供选择的平台和可核对的公开资料。'}
+  links={[
+    ['principles', '项目原则'],
+    ['disclosure', '利益披露'],
+    ['github', '开放协作'],
+    ['license', '版权与许可'],
+    ['privacy', '隐私说明'],
+    ['notice', '使用风险'],
+  ]}
+>
+  <section id="principles">
+    <h2>我们做什么</h2>
+    <p>
+      AIZZZ 是面向中文开发者的第三方 AI API
+      导航。换平台时，你可以按名称、域名和标签查找服务，在速览里连续浏览几家，或打开独立详情核对来源、分享地址。
+    </p>
+    <p>
+      <strong>收录免费，不设付费排名。</strong>{' '}
+      平台自荐和用户推荐都按同一标准审核。我们不给平台评星，也不保证平台使用的模型与宣传一致或充值一定安全。我们不会因平台付费而删除异常记录。
+    </p>
+    <p>
+      平台公开了哪些信息、维护者核对过什么、自动检测得到了什么结果，我们会分开说明。你可以查看
+      <a href="/rules/">收录、排序和检测规则</a>
+      ，也可以<a href="/correct/">对记录提出异议</a>。
+    </p>
+  </section>
+  <section id="disclosure">
+    <h2>利益披露</h2>
+    <p>
+      当前没有广告位、付费排名或返佣链接。访问官网时不附加本站邀请码。若未来接受赞助，会在这里公开赞助来源、形式和涉及的平台。赞助不会影响审核、排序或归档。
+    </p>
+  </section>
+  <section id="github">
+    <h2>开放协作</h2>
+    {repository ? (
+      <p>
+        <a class="action-link" href={repository}>
+          GitHub 仓库
+          <ExternalLink size={15} aria-hidden="true" />
+        </a>{' '}
+        欢迎通过 Issue 提交收录、纠错或反馈问题，也可以直接提交 Pull Request。
+      </p>
+    ) : (
+      <p>
+        <strong>当前站点未配置 GitHub 链接。</strong> 当前可先生成<a href="/submit/">收录草稿</a>或
+        <a href="/correct/">纠错草稿</a>，请自行保存。生成草稿不会通知维护者。
+      </p>
+    )}
+    <p>
+      维护者会在合并前审核每份贡献。重大功能建议先通过 Issue
+      讨论。贡献沿用对应内容的许可，无需另签贡献者协议。
+    </p>
+  </section>
+  <section id="license">
+    <h2>版权与许可</h2>
+    <p>
+      <strong>代码</strong> 网站和检测程序采用{' '}
+      <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-only</a>，仅适用第 3 版。
+      {repository && <a href={repository}>查看项目源码</a>}
+    </p>
+    <p>
+      <strong>数据</strong> 平台目录和公开监测历史中，受保护且本站有权授权的内容采用
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a>
+      ，允许修改和商用。公开分享时请署名
+      AIZZZ，附上来源和许可链接，并说明所作修改。独立收录同一平台无需因此署名。
+    </p>
+    <p>
+      <strong>品牌</strong> 介绍或收录 AIZZZ、参与项目开发时可以使用标识。以 AIZZZ
+      名义独立运营，或用本站标识代表其他产品，须另获授权。请勿冒充官方或暗示不存在的合作关系。
+    </p>
+    <p>
+      平台名称与商标归各自权利人所有。目录中的文字图标仅用于区分平台。
+      <a href="/third-party-notices.txt">第三方许可声明</a>
+    </p>
+  </section>
+  <section id="privacy">
+    <h2>隐私说明</h2>
+    <p>
+      目录无需注册。搜索、排序、页码和视图保存在网址 # 后的片段里。搜索完整的 HTTP 或 HTTPS
+      网址时只写入域名。浏览器历史和复制的地址里可能包含关键词，<strong>分享前请检查网址</strong>
+      。主题偏好只保留在当前标签页会话中。
+    </p>
+    {analyticsToken ? (
+      <p>
+        正式站使用{' '}
+        <a href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>
+        查看访问次数、页面浏览量、来源、地区、设备和加载体验。统计可能包含页面路径、来源网址、页面元素和资源地址。
+        我们不统计独立访客人数，不记录搜索词、表单内容或外链点击。收录、纠错和找不到页面时不加载统计脚本。
+        脚本被拦截时，访问可能未计入，网站仍可使用。
+      </p>
+    ) : (
+      <p>目前未启用访问统计。</p>
+    )}
+    <p>
+      浏览目录时，你的浏览器不会替本站检测各个平台。打开站外链接时，你的浏览器会与目标网站通信，对方可能获得网络地址和浏览器信息。外站的数据使用方式以其说明为准。
+    </p>
+    <p>
+      站内表单在本地生成文本。自行发布到 GitHub
+      后，内容可能被搜索、复制和长期保留。请勿提交账号凭据、支付信息或私聊截图。如误发密钥，请立即撤销并联系发布渠道处理。
+    </p>
+  </section>
+  <section id="notice">
+    <h2>使用风险</h2>
+    <p>
+      使用中转站前，请阅读
+      <a href="/disclaimer/">免责声明与使用风险</a>，尤其留意充值、隐私、第三方测评和域名变更。
+    </p>
+  </section>
+</Guide>
+
+<style>
+  #license a {
+    white-space: nowrap;
+  }
+</style>

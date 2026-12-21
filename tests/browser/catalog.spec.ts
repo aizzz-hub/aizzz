@@ -1,0 +1,226 @@
+import { test, expect } from './local'
+
+if (process.env.RELEASE === 'true') {
+  test('发布版本使用正式反馈入口和两份独立摘要，数据离线时仍能直达官网', async ({ page }) => {
+    const repo = process.env.PUBLIC_GITHUB_REPOSITORY
+    for (const [path, template] of [
+      ['/submit/', 'listing'],
+      ['/correct/', 'correction'],
+    ] as const) {
+      await page.goto(path)
+      await expect(page.locator('#draft a[href*="issues/new"]')).toHaveAttribute(
+        'href',
+        `${repo}/issues/new?template=${template}.md`,
+      )
+    }
+
+    const requests = new Set<string>()
+    page.on('request', (request) => requests.add(request.url()))
+    await page.goto('/platform/nexotoken/')
+    await expect(page.getByRole('link', { name: /访问 NexoToken/ })).toHaveAttribute(
+      'href',
+      'https://www.nexotoken.net/',
+    )
+    await expect
+      .poll(() => [...requests])
+      .toEqual(
+        expect.arrayContaining([
+          process.env.PUBLIC_MONITOR_URL,
+          process.env.PUBLIC_MONITOR_COMPARE_URL,
+        ]),
+      )
+    await expect(page.getByText('对照节点数据暂时无法加载。')).toBeVisible()
+  })
+}
+
+test('域名搜索、排序、视图及详情地址可复现', async ({ page }) => {
+  await page.goto('/')
+  const search = page.getByRole('searchbox')
+  await search.fill('https://www.nexotoken.net/pricing')
+  await expect(page.locator('article:visible')).toHaveCount(1)
+  await page.getByText('默认排序', { exact: true }).first().click()
+  await page.getByRole('button', { name: '名称 A-Z' }).click()
+  await page.getByRole('button', { name: '表格视图' }).click()
+  await page.reload()
+  await expect(page.locator('tbody tr:visible')).toHaveCount(1)
+  await expect(page.locator('#sort-label')).toHaveText('名称 A-Z')
+  await page.getByRole('link', { name: '详情', exact: true }).click()
+  await expect(page).toHaveURL(/\/platform\/nexotoken\/$/)
+  await expect(page.getByRole('link', { name: /访问 NexoToken/ })).toHaveAttribute(
+    'href',
+    'https://www.nexotoken.net/',
+  )
+  await page.goBack()
+  await expect(search).toHaveValue('nexotoken.net')
+  await search.fill('不存在的平台XYZ')
+  await page.getByRole('button', { name: '清空筛选' }).click()
+  await expect(page.locator('tbody tr:visible').first()).toBeVisible()
+})
+test('卡片主体打开速览并保持地址，详情链接进入独立页', async ({ page }) => {
+  await page.goto('/')
+  const cards = page.locator('article:visible')
+  const secondName = await cards.nth(1).locator('.peek strong').innerText()
+  const before = page.url()
+  // 选取卡片简介区域，覆盖主体点击与下方独立链接两种入口。
+  await cards.first().click({ position: { x: 60, y: 94 } })
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await page.getByRole('button', { name: '下一家' }).click()
+  await expect(dialog.locator('strong')).toHaveText(secondName)
+  await expect(page).toHaveURL(before)
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('button', { name: '上一家' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeVisible()
+  await cards.first().getByText('查看详情').click()
+  await expect(page).toHaveURL(/\/platform\//)
+  await page.getByRole('main').getByRole('link', { name: '信息纠错' }).click()
+  await expect(page.locator('[name=platform]')).not.toHaveValue('')
+  await page.getByLabel('公开依据').fill('https://example.org/source')
+  await page.getByLabel('更正说明').fill('更新官网地址')
+  await page.getByRole('button', { name: '生成草稿' }).click()
+  await expect(page.getByLabel('草稿内容')).toHaveValue(/更新官网地址/)
+})
+test('主题可切换，窄屏布局不横向滚动', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /切换浅色/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', /dark|light/)
+  for (const width of [320, 390, 720, 1024, 1320]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const name of ['表格视图', '卡片视图']) {
+      await page.getByRole('button', { name }).click()
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        width + ' ' + name,
+      ).toBeLessThanOrEqual(0)
+    }
+  }
+})
+test('直接打开的目录无需脚本即可访问官网与详情', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL: baseURL! })
+  try {
+    await page.goto('/')
+    await expect(page.locator('article:visible a.visit').first()).toBeVisible()
+    await page.getByText('查看详情').first().click()
+    await expect(page).toHaveURL(/\/platform\//)
+    for (const region of ['banner', 'contentinfo'] as const) {
+      const brand = page.getByRole(region).getByRole('link', { name: 'AIZZZ 首页' })
+      await expect(brand).toBeVisible()
+      await expect(brand).toHaveAttribute('href', '/')
+    }
+    const license = page.getByRole('contentinfo').getByRole('link', { name: '版权与许可' })
+    await license.focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/about\/#license$/)
+    const section = page.locator('#license')
+    await expect(section.getByRole('link', { name: 'AGPL-3.0-only' })).toBeVisible()
+    await expect(section.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible()
+    await section.getByRole('link', { name: '第三方许可声明' }).click()
+    await expect(page.locator('body')).toContainText('Lucide Icons and Contributors')
+    await expect(page.locator('body')).toContainText('Cole Bemis')
+  } finally {
+    await page.close()
+  }
+})
+
+test('用户输入只用于本地草稿，公开链接拒绝带凭据的地址', async ({ page }) => {
+  await page.goto('/submit/')
+  const initial = page.url()
+  await page.getByLabel('平台名称').fill('样例')
+  const homepage = page.getByLabel('官网网址')
+  await homepage.fill('https://name:password@example.org/')
+  await page.getByLabel('公开依据').fill('https://example.org/about')
+  await page.getByLabel('服务简介').fill('公开说明')
+  await page.getByRole('button', { name: '生成草稿' }).click()
+  await expect(page.getByLabel('草稿内容')).not.toBeVisible()
+  await homepage.fill('https://example.org/')
+  await page.getByRole('button', { name: '生成草稿' }).click()
+  await expect(page.getByLabel('草稿内容')).toHaveValue(/公开说明/)
+  await expect(page).toHaveURL(initial)
+  const link = page.locator('#draft a')
+  const repo = await page.locator('header a.git').getAttribute('href')
+  if (repo?.startsWith('https://github.com/')) {
+    await expect(link).toHaveAttribute('href', repo + '/issues/new?template=listing.md')
+  } else {
+    await expect(link).toHaveAttribute('href', '/about/#github')
+  }
+  await homepage.fill('https://new.example.org/')
+  await expect(page.getByLabel('草稿内容')).not.toBeVisible()
+})
+
+test('排序菜单可通过键盘、点选和外部点击操作', async ({ page }) => {
+  await page.goto('/')
+  const trigger = page.locator('.sort summary')
+  await trigger.focus()
+  await trigger.press('ArrowDown')
+  await expect(page.getByRole('button', { name: '默认排序' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(trigger).toContainText('最新收录')
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(page.getByRole('button', { name: '最新收录' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.options')).not.toBeVisible()
+  await trigger.click()
+  await page.getByRole('heading', { level: 1 }).click()
+  await expect(page.locator('.options')).not.toBeVisible()
+})
+test('规则页向下滚动后可用键盘回到标题，保留原章节链接', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/rules/')
+  const button = page.getByRole('button', { name: '回到顶部' })
+  await expect(button).toBeHidden()
+  await page.getByRole('navigation', { name: '本页章节' }).getByText('检测').click()
+  await expect(button).toBeVisible()
+  await button.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  await expect(button).toBeHidden()
+  await expect(page).toHaveURL(/\/rules\/#monitor$/)
+})
+
+test('评测链接直达第三方，免责声明可通过页脚访问', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  await expect(footer).toContainText('© 2026 AIZZZ-HUB')
+  for (const [name, url] of [
+    ['LLMTest', 'https://llmtest.cn/'],
+    ['Arena', 'https://arena.ai/'],
+  ] as const) {
+    const link = footer.getByRole('link', { name })
+    await expect(link).toHaveAttribute('href', url)
+    await expect(link).toHaveAttribute('rel', /noreferrer/)
+  }
+  await footer.getByRole('link', { name: '免责声明' }).click()
+  await expect(page.locator('#tools')).toContainText('密钥')
+})
+
+test('带参数的链接和旧分享地址只保存域名', async ({ page }) => {
+  const url = 'https://user:value@www.nexotoken.net/private?token=sample#key'
+  await page.goto('/')
+  await page.getByRole('searchbox').fill(url)
+  await expect(page).toHaveURL(/\/#q=nexotoken\.net$/)
+  await expect(page.locator('article:visible')).toHaveCount(1)
+  await page.goto('/#q=' + encodeURIComponent(url))
+  await expect(page.getByRole('searchbox')).toHaveValue('nexotoken.net')
+  await expect(page).toHaveURL(/\/#q=nexotoken\.net$/)
+})
+
+test('详情返回目录保留页码、视图、排序与浏览位置，独立打开时保留普通链接', async ({ page }) => {
+  await page.goto('/#view=table&sort=name&page=2')
+  const link = page.locator('tbody tr:visible').nth(9).getByText('详情')
+  await link.scrollIntoViewIfNeeded()
+  await link.click()
+  await page.locator('.crumb').click()
+  await expect(page).toHaveURL(/#view=table&sort=name&page=2$/)
+  await expect(link).toBeInViewport()
+  await page.goto('/about/')
+  await page.goto('/platform/nexotoken/')
+  await page.locator('.crumb').click()
+  await expect(page).toHaveURL(/:\d+\/$/)
+})

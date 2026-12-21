@@ -1,0 +1,18 @@
+{
+  "name": "微澜 Latentide",
+  "description": "同时提供 OpenAI 与 Anthropic 协议的模型入口。",
+  "tags": ["OpenAI 兼容", "Anthropic 兼容"],
+  "homepage": "https://latentide.com/",
+  "resources": [
+    {
+      "label": "更新记录",
+      "url": "https://latentide.com/changelog"
+    }
+  ],
+  "source": "https://latentide.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://latentide.com/"
+  }
+}

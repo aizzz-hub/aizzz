@@ -1,0 +1,18 @@
+{
+  "name": "API 快连",
+  "description": "为模型和编程工具提供统一接口及接入文档。",
+  "tags": ["AI 编程", "多模型聚合"],
+  "homepage": "https://apikl.ai/",
+  "resources": [
+    {
+      "label": "开发文档",
+      "url": "https://docs.apikl.ai/"
+    }
+  ],
+  "source": "https://docs.apikl.ai/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://apikl.ai/"
+  }
+}

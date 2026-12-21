@@ -1,0 +1,13 @@
+{
+  "name": "即刻AI",
+  "description": "可通过模型广场浏览语言、图像和视频模型。",
+  "tags": ["Magic666", "多模态"],
+  "homepage": "https://api.magic666.top/",
+  "resources": [{ "label": "模型广场", "url": "https://api.magic666.top/pricing" }],
+  "source": "https://api.magic666.top/pricing",
+  "listed": "2026-12-14",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://api.magic666.top/"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "LLM Hub",
+  "description": "将 GPT、Claude 和 Gemini 接入同一入口。",
+  "tags": ["多模型聚合", "Claude"],
+  "homepage": "https://www.llmhub.com.cn/",
+  "resources": [],
+  "source": "https://www.llmhub.com.cn/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://www.llmhub.com.cn/"
+  }
+}

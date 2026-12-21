@@ -1,0 +1,269 @@
+---
+import { ArrowUp, ExternalLink, Menu, Moon, Sun, Plus } from '@lucide/astro'
+import Brand from '../components/Brand.astro'
+import { analyticsToken, directoryPages, repository, slogan } from '../lib/site'
+import '../styles/base.css'
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+const pageTitle = title + ' · AIZZZ'
+const path = Astro.url.pathname.replace(/\/?$/, '/')
+const indexable = directoryPages.includes(path) || path.startsWith('/platform/')
+const canonical = new URL(path, Astro.site).href
+const image = new URL('/social-preview.png', Astro.site).href
+const imageAlt = 'AIZZZ AI 中转站导航 · ' + slogan.join('')
+const nav = [
+  ['/', '中转站导航'],
+  ['/rules/', '公开规则'],
+  ['/faq/', '常见问题'],
+  ['/about/', '关于本站'],
+] as const
+const gitLink = repository ?? '/about/#github'
+const gitLabel = repository ? 'GitHub 仓库' : 'GitHub 协作说明'
+const groups = [
+  {
+    name: '平台目录',
+    links: [
+      ['/', '全部平台'],
+      ['/#recent', '最近收录'],
+      ['/archive/', '失效归档'],
+      ['/rules/#archive', '归档规则'],
+    ],
+  },
+  {
+    name: '参与维护',
+    links: [
+      ['/faq/', '常见问题'],
+      ['/submit/', '提交收录'],
+      ['/correct/', '信息纠错'],
+      [gitLink, gitLabel],
+    ],
+  },
+  {
+    name: '公开与透明',
+    links: [
+      ['/about/', '关于本站'],
+      ['/about/#principles', '项目原则'],
+      ['/rules/#listing', '收录与排序'],
+      ['/rules/#monitor', '检测说明'],
+    ],
+  },
+] as const
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <title>{pageTitle}</title>
+    {indexable ? (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:site_name" content="AIZZZ" />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="zh_CN" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={imageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={image} />
+        <meta name="twitter:image:alt" content={imageAlt} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    {path === '/' && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'AIZZZ',
+          url: canonical,
+          inLanguage: 'zh-CN',
+        })}
+      />
+    )}
+    <script is:inline>
+      try {
+        const theme = sessionStorage.getItem('theme')
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
+      } catch {
+        /* 浏览器禁用存储时沿用系统主题。 */
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      跳到主要内容
+    </a>
+    <header class="mast">
+      <div class="wrap flex">
+        <Brand />
+        <nav class="main-nav" aria-label="主导航">
+          {nav.map(([href, label]) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div class="actions flex">
+          <a class="square git" href={gitLink} title={gitLabel} aria-label={gitLabel}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .8a11.5 11.5 0 0 0-3.63 22.41c.57.1.78-.25.78-.55v-2.11c-3.2.69-3.87-1.35-3.87-1.35-.53-1.33-1.29-1.68-1.29-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.24 3.34.95.1-.74.4-1.24.73-1.52-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.3 1.18-3.11-.12-.3-.51-1.48.12-3.07 0 0 .96-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.77.12 3.07.74.81 1.18 1.85 1.18 3.11 0 4.42-2.69 5.39-5.25 5.68.42.36.78 1.06.78 2.14v3.1c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z" />
+            </svg>
+          </a>
+          <button id="theme" class="square js" aria-label="切换浅色和深色主题" title="切换主题">
+            <Moon class="moon" size={18} />
+            <Sun class="sun" size={18} />
+          </button>
+          <a class="primary" href="/submit/">
+            <Plus size={16} />
+            提交收录
+          </a>
+          <details class="mobile-menu">
+            <summary class="square" aria-label="导航菜单">
+              <Menu size={20} />
+            </summary>
+            <nav aria-label="移动导航">
+              {nav.map(([url, label]) => (
+                <a href={url}>{label}</a>
+              ))}
+              <a href="/correct/">信息纠错</a>
+              <a href={gitLink}>{gitLabel}</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+      <button id="to-top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+        <ArrowUp size={20} aria-hidden="true" />
+      </button>
+      <slot name="after-content" />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="link-columns">
+          <div>
+            <Brand />
+            <p>
+              一个由社区驱动，开源、免费、中立的
+              <br />
+              「AI 中转站」导航网站。
+            </p>
+          </div>
+          {groups.map((group) => (
+            <div>
+              <b>{group.name}</b>
+              {group.links.map(([href, label]) => (
+                <a href={href}>{label}</a>
+              ))}
+            </div>
+          ))}
+          <div class="eval-links">
+            <b>第三方评测</b>
+            <a href="https://llmtest.cn/" target="_blank" rel="noopener noreferrer">
+              LLMTest
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+            <a href="https://arena.ai/" target="_blank" rel="noopener noreferrer">
+              Arena
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+            <a href="/disclaimer/#tools">使用前须知</a>
+          </div>
+        </div>
+        <div class="legal flex">
+          <span>
+            © 2026 AIZZZ-HUB <span>· 平台名称与商标归各自权利人所有</span>
+          </span>
+          <div class="flex">
+            <a href="/about/#license">版权与许可</a>
+            <a href="/about/#disclosure">利益披露</a>
+            <a href="/about/#privacy">隐私说明</a>
+            <a href="/disclaimer/">免责声明</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    {analyticsToken && indexable && <script
+      is:inline
+      data-origin={Astro.site?.origin}
+      data-token={analyticsToken}
+    >
+      // 同一份静态产物可能在预览域名打开。只有正式站才请求统计脚本。
+      if (location.origin === document.currentScript.dataset.origin) {
+        const beacon = document.createElement('script')
+        beacon.async = true
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js'
+        beacon.dataset.cfBeacon = JSON.stringify({
+          token: document.currentScript.dataset.token,
+          spa: false,
+        })
+        document.head.append(beacon)
+      }
+    </script>}
+    <script>
+      const root = document.documentElement
+      root.classList.add('enhanced')
+      document.querySelector('#theme')?.addEventListener('click', () => {
+        const dark = getComputedStyle(root).colorScheme === 'dark'
+        root.dataset.theme = dark ? 'light' : 'dark'
+        try {
+          sessionStorage.setItem('theme', root.dataset.theme)
+        } catch {
+          /* 本页切换仍然有效。 */
+        }
+      })
+      const toTop = document.querySelector<HTMLButtonElement>('#to-top')!
+      function updateBackToTop() {
+        toTop.hidden = window.scrollY < Math.min(window.innerHeight * 0.65, 480)
+      }
+      window.addEventListener('scroll', updateBackToTop, { passive: true })
+      window.addEventListener('resize', updateBackToTop)
+      updateBackToTop()
+      toTop.addEventListener('click', () => {
+        const heading = document.querySelector<HTMLElement>('#main h1')!
+        heading.tabIndex = -1
+        heading.focus({ preventScroll: true })
+        window.scrollTo({
+          top: 0,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        })
+      })
+
+      const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu')!
+      document.addEventListener('click', (event) => {
+        if (
+          event.target instanceof Element &&
+          (!menu.contains(event.target) || event.target.closest('a'))
+        )
+          menu.open = false
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.open) {
+          menu.open = false
+          menu.querySelector('summary')?.focus()
+        }
+      })
+    </script>
+  </body>
+</html>

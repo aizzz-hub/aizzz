@@ -1,0 +1,42 @@
+---
+import {
+  ArrowRight,
+  BookOpenText,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  MessageSquarePlus,
+} from '@lucide/astro'
+
+// 首页卡片、表格与速览共用一套图形。独立详情只绘制实际使用的图标。
+const icons = {
+  visit: { Icon: ExternalLink, size: 14, stroke: 2.1 },
+  external: { Icon: ExternalLink, size: 14, stroke: 2 },
+  detail: { Icon: ChevronRight, size: 15, stroke: 2 },
+  file: { Icon: FileText, size: 14, stroke: 2 },
+  rules: { Icon: BookOpenText, size: 16, stroke: 2 },
+  more: { Icon: ArrowRight, size: 16, stroke: 2 },
+  correct: { Icon: MessageSquarePlus, size: 15, stroke: 2 },
+}
+interface Props {
+  name?: keyof typeof icons
+}
+const { name } = Astro.props
+const { Icon, size, stroke } = icons[name ?? 'visit']
+---
+
+{!name ? (
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      {Object.entries(icons).map(([key, { Icon: Shape, size, stroke }]) => (
+        <Shape id={'directory-' + key} size={size} stroke-width={stroke} />
+      ))}
+    </defs>
+  </svg>
+) : Astro.url.pathname === '/' ? (
+  <svg width={size} height={size} aria-hidden="true">
+    <use href={'#directory-' + name} />
+  </svg>
+) : (
+  <Icon size={size} stroke-width={stroke} aria-hidden="true" />
+)}

@@ -1,0 +1,181 @@
+---
+import { ArrowRight, ExternalLink } from '@lucide/astro'
+import Guide from '../layouts/Guide.astro'
+import { catalog } from '../lib/catalog'
+import { repository } from '../lib/site'
+interface Props {
+  correction?: boolean
+}
+const { correction = false } = Astro.props
+const issueUrl =
+  repository && `${repository}/issues/new?template=${correction ? 'correction' : 'listing'}.md`
+const title = correction ? '信息纠错' : '提交收录'
+const lead = correction
+  ? '资料有误、平台迁址或申请恢复展示，请附可公开核实的依据。'
+  : '收录免费，欢迎用户分享和运营者自荐。请先搜索官网域名，避免重复提交。'
+const entries = correction ? await catalog() : []
+---
+
+<Guide title={title} lead={lead}>
+  <p>
+    {repository ? '生成草稿后，前往 GitHub 确认发布。' : '当前站点未配置 GitHub 链接，可复制草稿。'}{' '}
+    {correction ? (
+      <a href="/rules/#review">查看纠错与复核流程</a>
+    ) : (
+      <a href="/rules/#listing">查看收录标准</a>
+    )}
+  </p>
+  {!correction && (
+    <p>
+      请提供无需登录就能核对平台名称、官网地址和 API
+      服务内容的官方链接。官网只有登录页时，可以附上公开文档或公告。资料不足时暂缓收录。
+    </p>
+  )}
+  <form id="contribute" hidden autocomplete="off" data-title={title}>
+    {correction && (
+      <label>
+        原记录
+        <select id="record" required>
+          <option value="">请选择平台</option>
+          {entries.map(({ id, data }) => (
+            <option value={id} data-name={data.name} data-url={data.homepage}>
+              {data.name} · {new URL(data.homepage).hostname}
+            </option>
+          ))}
+        </select>
+      </label>
+    )}
+    <label>
+      平台名称
+      <input name="platform" required maxlength="80" readonly={correction} />
+    </label>
+    <label>
+      {correction ? '原记录网址' : '官网网址'}
+      <input
+        type="url"
+        name="website"
+        required
+        placeholder="https://example.org/"
+        readonly={correction}
+      />
+    </label>
+    <label>
+      公开依据
+      <input type="url" name="source" required placeholder="公开文档、公告或其他可核实的网址" />
+    </label>
+    <label>
+      {correction ? '更正说明' : '服务简介'}
+      <textarea name="note" rows="3" required maxlength="800"></textarea>
+    </label>
+    <p>请移除邀请码、密钥、聊天记录和个人信息。草稿只在本机生成。</p>
+    <button class="primary" type="submit">
+      生成草稿 <ArrowRight size={15} aria-hidden="true" />
+    </button>
+  </form>
+  <noscript>
+    <p>
+      请准备平台名、官网网址、公开来源和说明。
+      {issueUrl && <a href={issueUrl}>打开 GitHub Issue</a>}
+    </p>
+  </noscript>
+  <div id="draft" hidden>
+    <h2 tabindex="-1">已生成草稿，尚未提交</h2>
+    <textarea readonly rows="8" aria-label="草稿内容"></textarea>
+    <p>
+      请检查并复制内容。
+      {issueUrl ? (
+        <a href={issueUrl} target="_blank" rel="noopener noreferrer">
+          在 GitHub 发布 Issue <ExternalLink size={15} aria-hidden="true" />
+        </a>
+      ) : (
+        <a href="/about/#github">查看协作说明</a>
+      )}
+    </p>
+  </div>
+</Guide>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contribute')!
+  const record = form.querySelector<HTMLSelectElement>('#record')
+  const output = document.querySelector<HTMLElement>('#draft')!
+  if (record) {
+    const fill = () => {
+      const selected = record.selectedOptions[0]?.dataset
+      form.querySelector<HTMLInputElement>('[name=platform]')!.value = selected?.name ?? ''
+      form.querySelector<HTMLInputElement>('[name=website]')!.value = selected?.url ?? ''
+      output.hidden = true
+    }
+    record.value = new URLSearchParams(location.search).get('platform') ?? ''
+    record.addEventListener('change', fill)
+    fill()
+  }
+  form.addEventListener('input', (event) => {
+    output.hidden = true
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
+      event.target.setCustomValidity('')
+  })
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const lines = [form.dataset.title]
+    for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      'input,textarea',
+    )) {
+      const text = field.value.trim()
+      if (!text) field.setCustomValidity('请填写有效内容')
+      if (field.type === 'url' && text) {
+        const url = new URL(text)
+        if (url.protocol !== 'https:' || url.username || url.password)
+          field.setCustomValidity('请填写不含账号或密码的公开 HTTPS 链接')
+      }
+      if (!field.reportValidity()) return
+      lines.push(field.closest('label')!.textContent?.trim() + ' — ' + text)
+    }
+    output.querySelector('textarea')!.value = lines.join('\n\n')
+    output.hidden = false
+    output.querySelector('h2')!.focus()
+  })
+  // 在提交处理器就绪前隐藏表单，避免初始化失败时由浏览器默认提交文本。
+  form.hidden = false
+</script>
+<style>
+  form {
+    display: grid;
+    gap: 17px;
+    margin-top: 20px;
+  }
+  label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  input,
+  textarea,
+  select {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    margin-top: 5px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 400;
+  }
+  input[readonly] {
+    color: var(--muted);
+  }
+  textarea {
+    resize: vertical;
+  }
+  form p {
+    font-size: 13px;
+  }
+  .primary {
+    justify-self: start;
+    min-height: 42px;
+  }
+  #draft {
+    margin-top: 22px;
+  }
+  #draft textarea {
+    margin-bottom: 12px;
+  }
+</style>

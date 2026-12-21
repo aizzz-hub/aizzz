@@ -1,0 +1,132 @@
+---
+import { ArrowLeft } from '@lucide/astro'
+import Site from './Site.astro'
+interface Props {
+  links?: [string, string][]
+  title: string
+  pageTitle?: string
+  lead: string
+}
+const { title, pageTitle = title, lead, links = [] } = Astro.props
+---
+
+<Site title={pageTitle} description={lead}>
+  <div class="narrow">
+    <a href="/" class="crumb">
+      <ArrowLeft size={16} aria-hidden="true" /> 中转站导航
+    </a>
+    <h1>{title}</h1>
+    <p>{lead}</p>
+    {links.length > 0 && (
+      <nav class="guide-nav" aria-label="本页章节">
+        {links.map(([id, text]) => (
+          <a href={'#' + id}>{text}</a>
+        ))}
+      </nav>
+    )}
+    <div class="guide panel">
+      <slot />
+    </div>
+  </div>
+</Site>
+<style is:global>
+  .guide {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .guide section {
+    scroll-margin-top: 20px;
+    overflow-wrap: anywhere;
+  }
+  .guide section + section {
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
+    padding-top: 24px;
+  }
+  .guide h2 {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 10px;
+  }
+  .guide h2:before {
+    content: '';
+    height: 18px;
+    width: 4px;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+  .guide p + p {
+    margin-top: 12px;
+  }
+  .guide summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 0;
+    font-weight: 550;
+    gap: 12px;
+  }
+  .guide details + details {
+    border-top: 1px solid var(--line);
+  }
+  .guide details p {
+    margin-bottom: 18px;
+  }
+
+  .guide-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 20px 0 0;
+  }
+  .guide-nav a {
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--soft);
+    color: var(--accent);
+    border-radius: 8px;
+  }
+  .guide-nav a:hover {
+    background: var(--btn);
+    color: white;
+  }
+  .guide a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .guide strong {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .guide .callout {
+    padding: 16px 19px;
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--ink);
+    margin: 0 0 22px;
+  }
+  .guide section:target h2 {
+    color: var(--accent);
+  }
+  .guide details[open] summary,
+  .guide summary:hover {
+    color: var(--accent);
+  }
+  .guide details[open] summary:after {
+    content: '';
+    transform: rotate(225deg);
+  }
+  .guide summary:after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border: solid var(--accent);
+    border-width: 0 1.7px 1.7px 0;
+    transform: rotate(45deg);
+    margin: 0 4px;
+    flex-shrink: 0;
+  }
+</style>

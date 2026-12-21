@@ -1,0 +1,22 @@
+{
+  "name": "CDNAI",
+  "description": "为使用 OpenAI 和 Anthropic SDK 的应用提供模型接口。",
+  "tags": ["OpenAI 兼容", "Anthropic 兼容"],
+  "homepage": "https://cdnai.org/",
+  "resources": [
+    {
+      "label": "开发文档",
+      "url": "https://cdnai.org/docs/"
+    },
+    {
+      "label": "模型目录",
+      "url": "https://cdnai.org/models/"
+    }
+  ],
+  "source": "https://cdnai.org/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://cdnai.org/"
+  }
+}

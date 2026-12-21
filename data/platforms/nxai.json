@@ -1,0 +1,13 @@
+{
+  "name": "NX AI",
+  "description": "将对话模型和智能体接入统一的用量管理入口。",
+  "tags": ["智能体", "多模型聚合"],
+  "homepage": "https://nxaiapp.com/",
+  "resources": [],
+  "source": "https://nxaiapp.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://nxaiapp.com/"
+  }
+}

@@ -1,0 +1,116 @@
+---
+import { ArrowDownAZ, CalendarDays, Check, ChevronDown, ListFilter, Shuffle } from '@lucide/astro'
+const options = [
+  { key: 'default', text: '默认排序', icon: Shuffle },
+  { key: 'date', text: '最新收录', icon: CalendarDays },
+  { key: 'name', text: '名称 A-Z', icon: ArrowDownAZ },
+]
+---
+
+<details class="sort">
+  <summary>
+    <ListFilter size={16} aria-hidden="true" />
+    <span class="sr-only">排序方式，</span>
+    <span id="sort-label">默认排序</span>
+    <ChevronDown size={14} aria-hidden="true" />
+  </summary>
+  <div class="options" role="group" aria-label="排序方式">
+    {options.map(({ key, text, icon: Icon }) => (
+      <button type="button" value={key} aria-pressed={key === 'default'}>
+        <Icon size={16} aria-hidden="true" />
+        <span>{text}</span>
+        <Check size={16} stroke-width={2.5} aria-hidden="true" />
+      </button>
+    ))}
+  </div>
+</details>
+<style>
+  .sort {
+    position: relative;
+    font-size: 14px;
+    color: var(--ink);
+    z-index: 1;
+  }
+  summary,
+  .options button {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+  }
+  summary {
+    height: 39px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  summary:hover,
+  .sort[open] summary {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    color: var(--accent);
+  }
+  summary :global(svg:last-child) {
+    transition: transform 0.16s;
+  }
+  .sort[open] summary :global(svg:last-child) {
+    transform: rotate(180deg);
+  }
+  .options {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 7px);
+    width: 176px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 6px;
+    border-radius: 14px;
+    box-shadow:
+      0 12px 36px #17204e1c,
+      0 2px 6px #17204e09;
+  }
+  .options button {
+    justify-content: start;
+    width: 100%;
+    padding: 0 11px;
+    height: 40px;
+    border-radius: 9px;
+  }
+  .options button span {
+    margin-right: auto;
+  }
+  .options button:hover {
+    background: var(--panel);
+  }
+  .options button[aria-pressed='true'] {
+    background: var(--soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .options button[aria-pressed='false'] :global(svg:last-child) {
+    visibility: hidden;
+  }
+  @media (max-width: 820px) {
+    summary {
+      padding: 0 8px;
+      gap: 5px;
+    }
+  }
+  @media (max-width: 700px) {
+    summary {
+      font-size: 13px;
+    }
+    summary :global(svg:first-child) {
+      display: none;
+    }
+    .options button {
+      height: 44px;
+    }
+  }
+  @media (max-width: 380px) {
+    summary {
+      padding: 0 5px;
+      gap: 3px;
+    }
+  }
+</style>

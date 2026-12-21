@@ -1,0 +1,65 @@
+# 主站部署
+
+[项目首页](../README.md) · [发布工作流](../.github/workflows/check.yml) · [静态资源配置](../deploy/site/wrangler.jsonc) · [检测节点](monitoring.md)
+
+Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定或检测凭据。监测节点另行部署，浏览器按需读取公开摘要和历史。更新监测数据无须重建网站。
+
+## 发布条件
+
+仓库默认只运行验证。只有 `aizzz-hub/aizzz` 的 `main` 分支收到 push 且仓库变量 `DEPLOY_SITE` 为 `true` 时，才生成发布产物。PR、其他仓库和普通本地构建不需要 Cloudflare 凭据。独立部署请先修改品牌、规范域名、Worker 名称和工作流仓库条件，遵守[品牌与许可约定](licensing.md)。
+
+1. 验证任务按锁文件安装依赖，执行 `npm run verify` 和 `npm run test:e2e`。发布时额外验证 GitHub 收录及纠错入口、两份摘要请求和数据离线时的官网入口。
+2. 通过后上传本次 `dist/`，保留一天。部署任务按产物 ID 下载，校验失败即停止。部署工具使用独立锁文件，不重建项目。
+3. 生产任务串行执行。Wrangler 先执行 `--dry-run`。如果当前提交已经落后于 main，就跳过上传。发布命令记录提交 SHA，便于在 Cloudflare 查找对应版本。
+
+## 首次配置
+
+1. 在 Cloudflare 准备独立的主站 Worker。配置中的名称为 `aizzz`。首次创建、域名绑定和证书设置由有权限的维护者单独处理，不交给日常流水线。不要给该 Worker 同时启用 Workers Builds 自动部署。仓库配置关闭 `workers.dev` 和版本预览地址，不声明路由。首次部署可以先上传静态文件，之后再单独绑定自定义域名。未绑定域名时，即使工作流成功，也不能通过正式网址访问站点。
+2. 首次推送产生 `verify` 检查记录后，为 `main` 设置合并前必须通过该检查的保护规则。重点审核工作流、发布配置和锁文件的变更。首次推送前在 Settings → Environments 创建 `production`，只允许 main 分支部署，按需配置人工批准。
+3. 填好下表的两份公开摘要地址和两项环境机密。使用[仅限目标 Worker 的 Editor 权限](https://developers.cloudflare.com/workers/authorization/workers/)，无需 DNS、路由管理或 R2 写权限。只在部署步骤注入 Cloudflare 凭据，勿写入源码、公开变量、构建产物或日志。
+4. 先用下节的命令演练。确认发布目标及反馈入口后再设置 `DEPLOY_SITE`。配置变量本身不会触发发布，后续 main 推送才会执行。
+
+| 配置位置 | 名称 | 用途 |
+| --- | --- | --- |
+| 仓库 Actions 变量 | `DEPLOY_SITE` | 默认关闭。准备好后填写 `true` |
+| 仓库 Actions 变量 | `PUBLIC_MONITOR_URL` | 主节点摘要，如 `https://data.example.org/nodes/primary/status.json` |
+| 仓库 Actions 变量 | `PUBLIC_MONITOR_COMPARE_URL` | 对照摘要，使用另一节点 ID，如 `https://data.example.org/nodes/secondary/status.json` |
+| 仓库 Actions 变量 | `PUBLIC_WEB_ANALYTICS_TOKEN` | 可选。留空关闭统计。只填 Web Analytics 公开站点标识，不得填 API 令牌 |
+| production 环境机密 | `CLOUDFLARE_ACCOUNT_ID` | 目标账户 ID |
+| production 环境机密 | `CLOUDFLARE_API_TOKEN` | 专用部署令牌 |
+
+双节点发布要求两个 HTTPS 摘要地址都已配置。静态页面中的 `PUBLIC_GITHUB_REPOSITORY` 由工作流根据当前仓库生成。所有 `PUBLIC_` 值对访客可见。上表示例域名仅用于离线演练。
+
+## 访问统计
+
+1. 默认留空。先核对 Cloudflare 控制台的自动注入状态，确保未自动插入脚本。若决定启用，在 [Web Analytics 的站点设置](https://developers.cloudflare.com/web-analytics/get-started/)选择手动安装，只复制 JS Snippet 中 `data-cf-beacon` 的 `token` 值（32 位十六进制）。不需要改动发布权限。
+2. 在正式仓库配置上表的公开站点标识，下一次主站发布生效。仅生产构建且 `RELEASE=true` 时输出加载逻辑。浏览器再次检查正式域名和协议。首页、目录详情、归档与说明页启用，404、收录和纠错页排除。关于页随构建配置显示隐私说明。
+3. 使用虚构输入验证请求地址、头和载荷，覆盖带片段链接、搜索、切换视图、表单、返回和页面隐藏。核对只加载一次，拦截后功能正常。检查实际请求响应和后台数据，勿将请求次数当成页面浏览量。本站保留 `no-referrer`，[官方 FAQ](https://developers.cloudflare.com/web-analytics/faq/) 提醒缺失来源头可能影响接收。若接收异常或发现敏感信息外传，停用统计并排查，不直接放宽来源策略。
+4. 关闭时在控制台停用该站点统计，并清空仓库变量后重新构建发布。旧产物仍可能包含加载代码，回滚前核对所选版本。
+
+## 本地演练
+
+使用 Node.js 24。在项目根目录按 README 安装浏览器后，可在 Bash 中运行以下命令。浏览器测试拦截摘要请求，不访问真实节点。独立安装 Wrangler 仅用于部署演练。
+
+```bash
+set -e
+npm ci
+export RELEASE=true
+export PUBLIC_GITHUB_REPOSITORY=https://github.com/aizzz-hub/aizzz
+export PUBLIC_MONITOR_URL=https://data.example.org/nodes/primary/status.json
+export PUBLIC_MONITOR_COMPARE_URL=https://data.example.org/nodes/secondary/status.json
+npm run verify
+npm run test:e2e
+npm ci --prefix deploy/site --ignore-scripts --no-audit --no-fund
+node deploy/site/node_modules/wrangler/bin/wrangler.js deploy --config deploy/site/wrangler.jsonc --dry-run
+```
+
+演练不会上传文件。不要发布含示例地址的产物。需要预览 Cloudflare 路由时，使用 `node deploy/site/node_modules/wrangler/bin/wrangler.js dev --local --config deploy/site/wrangler.jsonc`。演练结束后关闭预览和当前终端，清除本次临时变量。
+
+## 验收与回滚
+
+静态站通过 [Cloudflare 自定义响应头](https://developers.cloudflare.com/workers/static-assets/headers/)读取构建产物中的 `_headers`。全站禁止被嵌入、修改基准地址和加载插件对象，限制表单提交到同源，关闭 MIME 猜测和来源传递。此策略未限制脚本来源。仅本次构建中带哈希的 JS、CSS 使用一年不可变缓存，HTML 和不存在的路径不应带有该策略。用 Wrangler 本地预览和正式域名分别检查正常页面、一个真实脚本和一个缺失资源的 HTTP 响应头。
+
+- 核对线上版本的 SHA。检查首页、详情、两条线路的摘要与历史、收录和纠错模板。用不存在的路径确认返回自定义 404 页面和 HTTP 404。检查 HTTPS、规范域名跳转、站点地图、robots.txt 和分享图片。
+- 如果发布前验证失败，查看首个失败步骤，修复后重新验证。如果产物已经过期，重新运行当前提交的完整工作流。旧提交会在发布前被跳过。
+- 若上线后发现异常，先关闭 `DEPLOY_SITE`，检查并停止尚未完成的发布任务。通过 Cloudflare 控制台将流量[回滚到已验证的版本](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)，再次核对站点并修复 main，确认后再恢复发布。关闭开关不会取消已启动的任务。主站回滚不恢复 R2 数据，也不会调整节点定时器。

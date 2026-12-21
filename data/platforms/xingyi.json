@@ -1,0 +1,22 @@
+{
+  "name": "兴一 XINGYI",
+  "description": "提供多模型接口与 Claude Code、Codex 接入说明。",
+  "tags": ["AI 编程", "多模型聚合"],
+  "homepage": "https://xingyi888.com/",
+  "resources": [
+    {
+      "label": "接入文档",
+      "url": "https://xingyi888.com/docs/"
+    },
+    {
+      "label": "接入教程",
+      "url": "https://xingyi888.com/guides/"
+    }
+  ],
+  "source": "https://xingyi888.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://xingyi888.com/"
+  }
+}

@@ -1,0 +1,347 @@
+---
+import {
+  Search,
+  BookOpenText,
+  LayoutGrid,
+  Table2,
+  ChevronRight,
+  ChevronLeft,
+  X,
+  Clock3,
+  Info,
+} from '@lucide/astro'
+import SortMenu from '../components/SortMenu.astro'
+import Site from '../layouts/Site.astro'
+import Identity from '../components/Identity.astro'
+import DirectoryIcon from '../components/DirectoryIcon.astro'
+import Visit from '../components/Visit.astro'
+import PlatformInfo from '../components/PlatformInfo.astro'
+import Status from '../components/Status.astro'
+import { comparisonUrl, monitorUrl } from '../lib/monitor-url'
+import { catalog } from '../lib/catalog'
+import { domains } from '../lib/platform'
+import { beijingDate, isRecent, normalize } from '../lib/directory'
+import { slogan } from '../lib/site'
+import '../styles/catalog.css'
+const entries = await catalog()
+const active = entries.filter((entry) => !entry.data.archive && entry.state !== 'review')
+const needsReview = entries.some((e) => e.state === 'review' || e.state === 'redirect')
+const showStatus = !!monitorUrl || entries.some((entry) => entry.state !== 'unknown')
+const today = beijingDate(new Date())
+const recent = active.filter(({ data }) => isRecent(data.listed, today)).length
+---
+
+<Site
+  title="AI 中转站导航与模型聚合平台目录"
+  description="查找第三方 AI API 中转站和模型聚合平台，直达官网与接入文档。可按名称、域名或标签搜索，核对公开来源、官网访问记录和迁址信息。"
+>
+  <DirectoryIcon />
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <section class="hero">
+    <img src="/relay.svg" width="650" height="194" alt="" fetchpriority="high" />
+    <h1>
+      {slogan[0]}
+      <span>{slogan[1]}</span>
+    </h1>
+    <div class="metrics flex">
+      <span>
+        收录 <b id="listed-count">{active.length}</b>
+        <span class="unit"> 家</span>
+      </span>
+      <span>
+        近 7 天新增 <b id="recent-count">{recent}</b>
+        <span class="unit"> 家</span>
+      </span>
+      <a href="/rules/#monitor">
+        <Clock3 size={14} />
+        <span id="coverage" hidden title="近 12 小时内有检测结果的官网，含受限与跳转">
+          已测 <b id="checked-count">0</b>
+          <span class="unit"> 家</span>，可达 <b id="available-count">0</b>
+          <span class="unit"> 家</span>
+        </span>
+        <span id="no-coverage">{monitorUrl ? '检测状态需启用 JavaScript' : '暂无检测数据'}</span>
+      </a>
+    </div>
+    <p class="monitor-note">
+      <Info size={16} aria-hidden="true" />
+      <span>
+        仅统计<span id="node-label">检测节点</span>近 12 小时的官网检测。
+        {comparisonUrl && '速览和详情可对照另一条线路。'}
+        <strong>官网可达不代表 API 调用正常。</strong>
+      </span>
+    </p>
+  </section>
+  <div class="tools flex" hidden>
+    <div class="tabs flex">
+      <button id="all" aria-pressed="true">
+        全部平台
+      </button>
+      <button id="recent" aria-pressed="false">
+        最近收录
+      </button>
+    </div>
+    <label class="search flex">
+      <Search size={17} />
+      <input
+        id="search"
+        type="search"
+        autocomplete="off"
+        maxlength="256"
+        placeholder="搜索平台、域名、标签"
+        aria-label="搜索平台、域名、标签"
+      />
+      <kbd>/</kbd>
+    </label>
+    <SortMenu />
+    <div class="switch flex" role="group" aria-label="目录视图">
+      <button id="grid" title="卡片视图" aria-label="卡片视图" aria-pressed="true">
+        <LayoutGrid size={16} />
+      </button>
+      <button id="table" title="表格视图" aria-label="表格视图" aria-pressed="false">
+        <Table2 size={16} />
+      </button>
+    </div>
+  </div>
+  {(monitorUrl || needsReview) && (
+    <div class="monitor-row" hidden={!needsReview}>
+      {monitorUrl && (
+        <>
+          <div class="status-filters js" hidden role="group" aria-label="官网访问状态">
+            {(
+              [
+                ['any', '全部状态'],
+                ['ok', '可达'],
+                ['restricted', '受限或跳转'],
+                ['failure', '异常'],
+                ['other', '其他'],
+              ] as const
+            ).map(([key, label]) => (
+              <button type="button" data-filter={key} aria-pressed={key === 'any'}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <span id="last-check"></span>
+        </>
+      )}
+      <a id="pending-link" hidden={!needsReview} href="/archive/#review">
+        待核实清单
+      </a>
+    </div>
+  )}
+  <span id="result" class="sr-only" role="status"></span>
+  <div class="result-bar flex" hidden>
+    <span id="range"></span>
+    <button id="page-mode" type="button"></button>
+    <div class="page-step flex" role="group" aria-label="快速翻页">
+      <button data-step="-1" aria-label="上一页">
+        <ChevronLeft size={17} />
+      </button>
+      <span id="page-position"></span>
+      <button data-step="1" aria-label="下一页">
+        <ChevronRight size={17} />
+      </button>
+    </div>
+  </div>
+  <div id="cards">
+    {entries.map((entry) => {
+      const { id, data: p } = entry
+      const resource = p.resources[0]
+      return (
+        <article
+          class="card"
+          data-id={id}
+          data-name={p.name}
+          data-date={p.listed}
+          data-homepage={!p.archive && p.monitor ? p.homepage : undefined}
+          data-archived={p.archive ? 'yes' : 'no'}
+          hidden={!!p.archive || entry.state === 'review'}
+          data-keys={[p.name, ...domains(p), ...p.tags].map(normalize).join('|')}
+        >
+          <div class="card-head flex">
+            <a class="fallback" href={'/platform/' + id + '/'}>
+              <Identity entry={entry} />
+            </a>
+            <button
+              class="peek"
+              aria-label={'速览 ' + p.name}
+              aria-haspopup="dialog"
+              hidden
+            ></button>
+            {showStatus && <Status state={entry.state} />}
+          </div>
+          <p>{p.description}</p>
+          <div class="tags">
+            {p.tags.map((tag) => (
+              <span>{tag}</span>
+            ))}
+          </div>
+          <div class="card-links flex">
+            <a class="detail-link action-link" href={'/platform/' + id + '/'}>
+              查看详情
+              <DirectoryIcon name="detail" />
+            </a>
+            {resource && !p.archive && (
+              <a href={resource.url} class="resource" target="_blank" rel="noopener noreferrer">
+                <DirectoryIcon name="file" />
+                {resource.label}
+                {resource.login ? ' · 需登录' : ''}
+              </a>
+            )}
+            {!p.archive && <Visit platform={p} />}
+          </div>
+          <template>
+            <PlatformInfo entry={entry} quick />
+          </template>
+        </article>
+      )
+    })}
+  </div>
+  <table class="directory-table" hidden>
+    <caption class="sr-only">平台列表</caption>
+    <thead>
+      <tr>
+        <th>名称 / 域名</th>
+        <th hidden={!showStatus}>状态</th>
+        <th>服务标签</th>
+        <th>首次收录</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {entries.map((entry) => {
+        return (
+          <tr data-id={entry.id}>
+            <td>
+              <button class="peek" aria-label={'速览 ' + entry.data.name} aria-haspopup="dialog">
+                <Identity entry={entry} />
+              </button>
+            </td>
+            <td hidden={!showStatus}>
+              {showStatus && <Status state={entry.state} />}
+              {entry.data.monitor && <small class="seen" hidden></small>}
+            </td>
+            <td>
+              <div class="tags">
+                {entry.data.tags.map((tag) => (
+                  <span>{tag}</span>
+                ))}
+              </div>
+            </td>
+            <td>{entry.data.listed}</td>
+            <td>
+              <div class="flex">
+                <a href={'/platform/' + entry.id + '/'}>详情</a>
+                {!entry.data.archive && <Visit platform={entry.data} />}
+              </div>
+            </td>
+          </tr>
+        )
+      })}
+    </tbody>
+  </table>
+  <div class="empty panel" hidden>
+    <h2>没有匹配的平台</h2>
+    <p>
+      可以缩短关键词，或到<a href="/archive/">失效归档</a>查找旧网址。
+    </p>
+    <button class="primary" id="reset">
+      清空筛选
+    </button>{' '}
+    <a href="/submit/">提交收录</a>
+  </div>
+  <Fragment slot="after-content">
+    <div class="footnote flex">
+      <span>
+        {monitorUrl
+          ? '“已测”包括访问受限、跳转待核、待复测和异常的官网。暂未检测或数据已过期的官网不计入。'
+          : '暂无检测记录，暂时无法判断官网能否访问。'}
+      </span>
+      <a class="action-link" href="/rules/#monitor">
+        <BookOpenText size={15} aria-hidden="true" />
+        检测说明
+      </a>
+    </div>
+    <nav class="pagination flex" aria-label="平台分页" hidden>
+      <button data-step="-1" aria-label="上一页">
+        <ChevronLeft size={18} />
+      </button>
+      <div id="page-numbers" class="flex"></div>
+      <button data-step="1" aria-label="下一页">
+        <ChevronRight size={18} />
+      </button>
+    </nav>
+  </Fragment>
+  <dialog id="quick" aria-labelledby="peek-title">
+    <div class="stepper flex">
+      <button class="square" id="prev" aria-label="上一家">
+        <ChevronLeft size={18} />
+      </button>
+      <span id="counter"></span>
+      <button class="square" id="next" aria-label="下一家">
+        <ChevronRight size={18} />
+      </button>
+      <span id="peek-title">平台速览</span>
+      <form method="dialog">
+        <button class="square" autofocus aria-label="关闭速览">
+          <X size={20} />
+        </button>
+      </form>
+    </div>
+    <div id="quick-body" aria-live="polite"></div>
+  </dialog>
+  <script src="../scripts/catalog.ts"></script>
+</Site>
+
+<style>
+  .monitor-row,
+  .status-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .monitor-row {
+    justify-content: space-between;
+    margin: -6px 0 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .monitor-row a {
+    color: var(--accent);
+  }
+  .status-filters button {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .status-filters [aria-pressed='true'] {
+    background: var(--soft);
+    color: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .seen {
+    display: block;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  @media (max-width: 700px) {
+    .monitor-row {
+      gap: 10px;
+    }
+    .status-filters {
+      font-size: 12px;
+      gap: 3px;
+    }
+    .status-filters button {
+      padding: 0 6px;
+      min-height: 36px;
+    }
+    .seen {
+      display: none;
+    }
+  }
+</style>

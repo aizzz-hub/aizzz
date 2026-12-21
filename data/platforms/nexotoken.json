@@ -1,0 +1,22 @@
+{
+  "name": "NexoToken",
+  "description": "将模型接口和智能体工具集中到同一平台。",
+  "tags": ["智能体", "开发文档"],
+  "homepage": "https://www.nexotoken.net/",
+  "resources": [
+    {
+      "label": "接入指南",
+      "url": "https://docs.nexotoken.net/basics/api-relay-guide/"
+    },
+    {
+      "label": "计费说明",
+      "url": "https://www.nexotoken.net/official/pricing"
+    }
+  ],
+  "source": "https://www.nexotoken.net/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://www.nexotoken.net/"
+  }
+}

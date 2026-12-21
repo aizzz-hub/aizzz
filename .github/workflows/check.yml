@@ -1,0 +1,106 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RELEASE: >-
+        ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+            github.repository == 'aizzz-hub/aizzz' && vars.DEPLOY_SITE == 'true' }}
+    outputs:
+      site: ${{ steps.site.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build and test the site
+        env:
+          PRIMARY_URL: ${{ vars.PUBLIC_MONITOR_URL }}
+          COMPARISON_URL: ${{ vars.PUBLIC_MONITOR_COMPARE_URL }}
+          SITE_TAG: ${{ vars.PUBLIC_WEB_ANALYTICS_TOKEN }}
+        run: |
+          if [[ "$RELEASE" == true ]]; then
+            export PUBLIC_MONITOR_URL="${PRIMARY_URL:?Missing PUBLIC_MONITOR_URL}"
+            export PUBLIC_MONITOR_COMPARE_URL="${COMPARISON_URL:?Missing PUBLIC_MONITOR_COMPARE_URL}"
+            export PUBLIC_GITHUB_REPOSITORY="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            export PUBLIC_WEB_ANALYTICS_TOKEN="$SITE_TAG"
+          fi
+          npm run verify
+          npm run test:e2e
+      - name: Save the tested site
+        id: site
+        if: env.RELEASE == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.verify.outputs.site != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: production-site
+      cancel-in-progress: false
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy/site
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --prefix deploy/site --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.verify.outputs.site }}
+          merge-multiple: true
+          path: dist
+          digest-mismatch: error
+      - name: Check the release and current main commit
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s dist/index.html
+          test -s dist/404.html
+          test -s dist/sitemap.xml
+          node deploy/site/node_modules/wrangler/bin/wrangler.js deploy --config deploy/site/wrangler.jsonc --dry-run
+          # 排队顺序可能与提交顺序不同，旧任务不得覆盖新版。
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::notice::main has advanced, skipping this deployment"
+            exit 0
+          fi
+          echo 'current=true' >> "$GITHUB_OUTPUT"
+      - name: Deploy the tested site
+        if: steps.check.outputs.current == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare API token}"
+          node deploy/site/node_modules/wrangler/bin/wrangler.js deploy --config deploy/site/wrangler.jsonc --message "$GITHUB_SHA"

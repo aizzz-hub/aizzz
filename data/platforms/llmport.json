@@ -1,0 +1,18 @@
+{
+  "name": "LLMPort",
+  "description": "支持 Claude Code、Codex 与 OpenCode 配置。",
+  "tags": ["AI 编程", "OpenCode"],
+  "homepage": "https://llmp.cc/",
+  "resources": [
+    {
+      "label": "接入指南",
+      "url": "https://llmp.org/guide"
+    }
+  ],
+  "source": "https://llmp.cc/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://llmp.cc/"
+  }
+}

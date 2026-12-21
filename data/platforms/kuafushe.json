@@ -1,0 +1,18 @@
+{
+  "name": "夸父社API",
+  "description": "提供兼容 OpenAI 的模型接口，附 Codex 和 Claude Code 配置及排错指南。",
+  "tags": ["OpenAI 兼容", "AI 编程"],
+  "homepage": "https://kuafushe.cc/",
+  "resources": [
+    {
+      "label": "开发文档",
+      "url": "https://kuafushe.cc/docs/"
+    }
+  ],
+  "source": "https://kuafushe.cc/docs/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://kuafushe.cc/"
+  }
+}

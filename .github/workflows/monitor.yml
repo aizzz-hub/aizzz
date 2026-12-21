@@ -1,0 +1,43 @@
+name: Reachability check
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: manual-reachability
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Restore the last successful observation history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --workflow monitor.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$previous" ]; then
+            gh run download "$previous" --name reachability --dir .monitor
+            test -s .monitor/history.json
+          fi
+      - run: npm run monitor -- --run
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reachability
+          path: .monitor/history.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 60

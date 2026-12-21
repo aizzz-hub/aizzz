@@ -1,0 +1,22 @@
+{
+  "name": "KimiSeek",
+  "description": "提供 DeepSeek、通义千问、GLM 和 Kimi 接口。",
+  "tags": ["多模型聚合", "Kimi"],
+  "homepage": "https://kimiseek.app/",
+  "resources": [
+    {
+      "label": "接入文档",
+      "url": "https://kimiseek.app/zh-CN/docs"
+    },
+    {
+      "label": "常见问题",
+      "url": "https://kimiseek.app/zh-CN/faq"
+    }
+  ],
+  "source": "https://kimiseek.app/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://kimiseek.app/"
+  }
+}

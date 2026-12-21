@@ -1,0 +1,13 @@
+{
+  "name": "星槎 API",
+  "description": "通过统一 API 接入多种模型，支持 Cherry Studio 和 CC Switch。",
+  "tags": ["多模型聚合", "CC Switch"],
+  "homepage": "https://xingcha.cc/",
+  "resources": [],
+  "source": "https://xingcha.cc/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://xingcha.cc/"
+  }
+}

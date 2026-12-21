@@ -1,0 +1,18 @@
+{
+  "name": "NanoGPT",
+  "description": "聚合多个模型，提供对话和开发者接口。",
+  "tags": ["模型聚合", "对话"],
+  "homepage": "https://nano-gpt.com/",
+  "resources": [
+    {
+      "label": "开发文档",
+      "url": "https://docs.nano-gpt.com/"
+    }
+  ],
+  "source": "https://nano-gpt.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://nano-gpt.com/"
+  }
+}

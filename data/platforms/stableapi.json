@@ -1,0 +1,18 @@
+{
+  "name": "超稳API",
+  "description": "提供大模型 API 接入服务，可按模型查看计费信息。",
+  "tags": ["API 中转", "模型目录"],
+  "homepage": "https://apiniuma.com/",
+  "resources": [
+    {
+      "label": "模型价格",
+      "url": "https://apiniuma.com/pricing"
+    }
+  ],
+  "source": "https://apiniuma.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://apiniuma.com/"
+  }
+}

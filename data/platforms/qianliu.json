@@ -1,0 +1,18 @@
+{
+  "name": "千流 API",
+  "description": "提供模型分组和计费信息，附 Python 和 Postman 接入示例。",
+  "tags": ["Python", "模型分组"],
+  "homepage": "https://www.plusapi.cn/",
+  "resources": [
+    {
+      "label": "首次调用指南",
+      "url": "https://www.plusapi.cn/news/focus/224"
+    }
+  ],
+  "source": "https://www.plusapi.cn/news/focus/224",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://www.plusapi.cn/"
+  }
+}

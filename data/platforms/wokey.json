@@ -1,0 +1,18 @@
+{
+  "name": "Wokey",
+  "description": "可用同一密钥访问 Claude、GPT 或 Gemini。",
+  "tags": ["多模型聚合", "Claude"],
+  "homepage": "https://wokey.ai/",
+  "resources": [
+    {
+      "label": "接入文档",
+      "url": "https://wokey.ai/docs?lang=zh-tw"
+    }
+  ],
+  "source": "https://wokey.ai/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://wokey.ai/"
+  }
+}

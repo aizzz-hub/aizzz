@@ -1,0 +1,13 @@
+{
+  "name": "省省AI",
+  "description": "提供兼容 OpenAI 的多模型接口和网页对话体验。",
+  "tags": ["多模型聚合", "按量计费"],
+  "homepage": "https://tokenshengsheng.com/",
+  "resources": [],
+  "source": "https://tokenshengsheng.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://tokenshengsheng.com/"
+  }
+}

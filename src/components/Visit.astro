@@ -1,0 +1,32 @@
+---
+import DirectoryIcon from './DirectoryIcon.astro'
+import type { Platform } from '../lib/platform'
+interface Props {
+  platform: Platform
+}
+const { platform: p } = Astro.props
+---
+
+{!p.archive ? (
+  <a
+    class="visit"
+    href={p.homepage}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={'访问 ' + p.name + ' 官网（新窗口）'}
+  >
+    访问官网
+    <DirectoryIcon name="visit" />
+  </a>
+) : (
+  p.archive.access === 'confirm' && (
+    <details class="confirm">
+      <summary>查看停运前入口</summary>
+      <p>该平台已确认停运，原网址可能不再提供服务。仍要访问吗？</p>
+      <a class="visit" href={p.homepage} target="_blank" rel="noopener noreferrer">
+        确认访问
+        <DirectoryIcon name="visit" />
+      </a>
+    </details>
+  )
+)}

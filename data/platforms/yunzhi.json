@@ -1,0 +1,13 @@
+{
+  "name": "云智API",
+  "description": "提供兼容 OpenAI、Anthropic 和 Gemini 协议的模型接口。",
+  "tags": ["多模型聚合", "OpenAI 兼容"],
+  "homepage": "https://yunzhiapi.cn/",
+  "resources": [{ "label": "模型广场", "url": "https://yunzhiapi.cn/?page=model" }],
+  "source": "https://yunzhiapi.cn/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://yunzhiapi.cn/"
+  }
+}

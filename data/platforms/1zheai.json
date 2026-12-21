@@ -1,0 +1,22 @@
+{
+  "name": "1折AI",
+  "description": "支持在编程工具中接入模型并核对用量。",
+  "tags": ["Claude Code", "Codex"],
+  "homepage": "https://1zheai.com/",
+  "resources": [
+    {
+      "label": "接入问答",
+      "url": "https://1zheai.com/docs/faq/"
+    },
+    {
+      "label": "价格说明",
+      "url": "https://1zheai.com/pricing/"
+    }
+  ],
+  "source": "https://1zheai.com/",
+  "listed": "2026-12-15",
+  "verified": "2026-12-16",
+  "monitor": {
+    "homepage": "https://1zheai.com/"
+  }
+}
