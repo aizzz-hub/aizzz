@@ -12,7 +12,7 @@
 | 交互 | TypeScript，原生表单、DOM 和 URL API | 搜索、筛选、排序和视图切换共用一份状态。首次打开、后退和分享链接恢复相同条件 |
 | 样式 | Astro 组件样式、CSS 自定义属性、Grid 与 Flexbox | 统一间距、色彩和焦点样式，复用深浅色主题变量。首版不引入整套 UI 组件库 |
 | 平台资料 | 每个平台一个 JSON 文件，Astro 内容集合及 Zod 校验 | 提交资料只需编辑一份文件。错误应在合并前指向具体文件和字段 |
-| 构建与检测 | Node.js 24 LTS、npm、systemd | 网站构建和检测独立运行。GitHub Actions 执行持续集成，保留手动历史导出 |
+| 构建与检测 | Node.js 24 LTS、npm、systemd | 网站构建与定时检测独立运行。常规校验不访问平台官网。单独启动[手动检测工作流](../.github/workflows/monitor.yml)会访问清单内的官网，并把更新后的历史保存为工作流产物 |
 | 发布 | Cloudflare Workers Static Assets | [按需启用自动发布](deployment.md)。GitHub Actions 验证后向独立部署任务传递同一份 `dist/`，Wrangler 只发布静态文件，无需请求处理脚本 |
 
 ## 资料怎样到达用户
