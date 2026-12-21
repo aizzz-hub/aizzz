@@ -18,18 +18,23 @@ Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定
 
 ## 发布条件
 
-仓库默认只运行验证。只有 `aizzz-hub/aizzz` 的 `main` 分支收到 push 且仓库变量 `DEPLOY_SITE` 为 `true` 时，才生成发布产物。PR、其他仓库和普通本地构建不需要 Cloudflare 凭据。独立部署请先修改品牌、规范域名、Worker 名称和工作流仓库条件，遵守[品牌与许可约定](licensing.md)。
+分支推送和 PR 只运行验证，包括向 `main` 合并 PR。开发新功能或修复问题时，从 `main` 创建功能分支或修复分支，通过 PR 审核后合并回 `main`。
+
+只有在 `aizzz-hub/aizzz` 中启用仓库变量 `DEPLOY_SITE=true`，并推送新建的、以小写 `v` 开头的标签时，工作流才生成发布产物。所有这类标签都指向生产环境，包括 `v1.0.0-beta.1`。移动或删除标签不会启动新部署。其他标签不会触发此工作流。
+
+独立部署请先修改品牌、规范域名、Worker 名称和工作流仓库条件，遵守[品牌与许可约定](licensing.md)。
 
 1. 验证任务按锁文件安装依赖，执行 `npm run verify` 和 `npm run test:e2e`。发布时额外验证 GitHub 收录及纠错入口、两份摘要请求和数据离线时的官网入口。
 2. 通过后上传本次 `dist/`，保留一天。部署任务按产物 ID 下载，校验失败即停止。部署工具使用独立锁文件，不重建项目。
-3. 生产任务串行执行。Wrangler 先执行 `--dry-run`。如果当前提交已经落后于 main，就跳过上传。发布命令记录提交 SHA，便于在 Cloudflare 查找对应版本。
+3. 生产任务串行执行。Wrangler 先执行 `--dry-run`。上传前再次核对远端标签和 `main`。两者必须都指向本次验证的提交，否则不发布。发布命令记录提交 SHA，便于在 Cloudflare 查找对应版本。
 
 ## 首次配置
 
 1. 在 Cloudflare 准备独立的主站 Worker。配置中的名称为 `aizzz`。首次创建、域名绑定和证书设置由有权限的维护者单独处理，不交给日常流水线。不要给该 Worker 同时启用 Workers Builds 自动部署。仓库配置关闭 `workers.dev` 和版本预览地址，不声明路由。首次部署可以先上传静态文件，之后再单独绑定自定义域名。未绑定域名时，即使工作流成功，也不能通过正式网址访问站点。
-2. 首次推送产生 `verify` 检查记录后，为 `main` 设置合并前必须通过该检查的保护规则。重点审核工作流、发布配置和锁文件的变更。首次推送前在 Settings → Environments 创建 `production`，只允许 main 分支部署，按需配置人工批准。
-3. 填好下表的两份公开摘要地址和两项环境机密。使用[仅限目标 Worker 的 Editor 权限](https://developers.cloudflare.com/workers/authorization/workers/)，无需 DNS、路由管理或 R2 写权限。只在部署步骤注入 Cloudflare 凭据，勿写入源码、公开变量、构建产物或日志。
-4. 先用下节的命令演练。确认发布目标及反馈入口后再设置 `DEPLOY_SITE`。配置变量本身不会触发发布，后续 main 推送才会执行。
+2. 在 Settings → Environments 创建 `production`，部署来源选 Selected branches and tags。添加类型为 **Tag** 的 `v*` 规则，移除所有 Branch 规则。GitHub 环境规则里的 `*` 不跨越斜杠，若使用 `v1/rc` 这样的标签，再添加相应的 Tag 规则 `v*/*`。详见 [GitHub 环境规则](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#deployment-branches-and-tags)。
+3. 为 `main` 设置合并前必须通过 `verify` 的保护规则。用标签规则集限制发布标签的创建、更新和删除，只允许受信任的发布者操作。标签指向的提交决定工作流内容，重点审核工作流、发布配置和锁文件的改动。
+4. 填好下表的两份公开摘要地址和两项环境机密。使用[仅限目标 Worker 的 Editor 权限](https://developers.cloudflare.com/workers/authorization/workers/)，无需 DNS、路由管理或 R2 写权限。只在部署步骤注入 Cloudflare 凭据，勿写入源码、公开变量、构建产物或日志。
+5. 先按下文在本地演练。确认发布目标和反馈入口后，再把 `DEPLOY_SITE` 设为 `true`。修改变量本身不会触发部署。
 
 | 配置位置 | 名称 | 用途 |
 | --- | --- | --- |
@@ -41,6 +46,12 @@ Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定
 | production 环境机密 | `CLOUDFLARE_API_TOKEN` | 专用部署令牌 |
 
 双节点发布要求两个 HTTPS 摘要地址都已配置。静态页面中的 `PUBLIC_GITHUB_REPOSITORY` 由工作流根据当前仓库生成。所有 `PUBLIC_` 值对访客可见。上表示例域名仅用于离线演练。
+
+## 发布新版本
+
+1. 确认 `main` 的验证已通过，核对要发布的提交。在本地执行 `git fetch origin main --tags`，用 `git log -1 origin/main` 确认版本。
+2. 选用未使用过的标签名。例如，执行 `git tag -a v1.0.0 origin/main -m "v1.0.0"`，再执行 `git push origin refs/tags/v1.0.0`。每次只推送一个发布标签，无需创建 GitHub Release。
+3. 在 Actions 中打开该标签的 Verify 运行。确认 `verify`、`deploy` 和实际上传步骤均成功，再对照 Cloudflare 当前版本的提交 SHA。若发布过程中 `main` 已前进，先审查新提交，再用新标签发布。保留旧标签。
 
 ## 访问统计
 
@@ -73,5 +84,5 @@ node deploy/site/node_modules/wrangler/bin/wrangler.js deploy --config deploy/si
 静态站通过 [Cloudflare 自定义响应头](https://developers.cloudflare.com/workers/static-assets/headers/)读取构建产物中的 `_headers`。全站禁止被嵌入、修改基准地址和加载插件对象，限制表单提交到同源，关闭 MIME 猜测和来源传递。此策略未限制脚本来源。仅本次构建中带哈希的 JS、CSS 使用一年不可变缓存，HTML 和不存在的路径不应带有该策略。用 Wrangler 本地预览和正式域名分别检查正常页面、一个真实脚本和一个缺失资源的 HTTP 响应头。
 
 - 核对线上版本的 SHA。检查首页、详情、两条线路的摘要与历史、收录和纠错模板。用不存在的路径确认返回自定义 404 页面和 HTTP 404。检查 HTTPS、规范域名跳转、站点地图、robots.txt 和分享图片。
-- 如果发布前验证失败，查看首个失败步骤，修复后重新验证。如果产物已经过期，重新运行当前提交的完整工作流。旧提交会在发布前被跳过。
+- 如果发布前验证失败，查看首个失败步骤，修复后重新验证。如果产物已过期，且标签和 main 仍指向同一提交，可重新运行该标签的完整工作流。重跑分支工作流不会发布。
 - 若上线后发现异常，先关闭 `DEPLOY_SITE`，检查并停止尚未完成的发布任务。通过 Cloudflare 控制台将流量[回滚到已验证的版本](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)，再次核对站点并修复 main，确认后再恢复发布。关闭开关不会取消已启动的任务。主站回滚不恢复 R2 数据，也不会调整节点定时器。
