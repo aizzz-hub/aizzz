@@ -316,7 +316,13 @@ async function applyFeed() {
     const item = feed?.entries.find(
       (e) => e.id === id && e.kind === 'homepage' && e.url === card.dataset.homepage,
     )
-    if (!item) continue
+    if (!item) {
+      if (feed && entry.automatic && badge) {
+        badge.textContent = labels.unknown
+        row.querySelector<HTMLElement>('.status')!.textContent = labels.unknown
+      }
+      continue
+    }
     latest = Math.max(latest, item.last.at)
     if (entry.automatic && badge) {
       setBadge(badge, item)

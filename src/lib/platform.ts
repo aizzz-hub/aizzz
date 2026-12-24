@@ -5,7 +5,7 @@ const publicUrl = z.url({ protocol: /^https$/, hostname: z.regexes.domain }).ref
   return !url.username && !url.password && !url.port
 }, '链接只能使用不带凭据和自定义端口的 HTTPS 地址')
 
-const origin = publicUrl.refine(
+export const homepageSchema = publicUrl.refine(
   (value) => new URL(value).origin + '/' === value,
   '请填写以 / 结尾的官网根地址',
 )
@@ -15,8 +15,8 @@ export const platformSchema = z
     name: label,
     description: z.string().trim().min(1).max(120),
     tags: z.array(label).max(6),
-    homepage: origin,
-    backups: z.array(origin).default([]),
+    homepage: homepageSchema,
+    backups: z.array(homepageSchema).default([]),
     // 仍由平台使用的跳转域名只用于搜索和查重，不作为备用入口。
     redirectHosts: z.array(z.string().regex(z.regexes.domain)).optional(),
     former: z
@@ -37,7 +37,7 @@ export const platformSchema = z
     // 显式复写已审核的官网，避免迁址后沿用旧目标的授权和历史。
     monitor: z
       .strictObject({
-        homepage: origin,
+        homepage: homepageSchema,
         api: publicUrl
           .refine((value) => !/[?#]/.test(value), '检测入口不能包含查询参数或片段')
           .optional(),

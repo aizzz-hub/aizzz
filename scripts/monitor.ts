@@ -1,42 +1,58 @@
-import { appendFile, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { platformSchema, validateDirectory } from '../src/lib/platform.ts'
-import { parseHistory, mergeHistory, targets } from '../src/lib/history.ts'
+import { parseHistory, mergeHistory } from '../src/lib/history.ts'
+import { activeTargets, loadDirectory } from './target-release.ts'
 import { trialReport } from './trial-report.ts'
 import { probe } from '../src/lib/probe.ts'
-import { checkManual, checkNode, fingerprint, verifyBackup } from './check-run.ts'
+import { checkManual, checkNode, fingerprint, nodeInfo, verifyBackup } from './check-run.ts'
 import { publish, r2Uploader } from './publish.ts'
 import { cloudflareProbe, workerConfig } from './cloudflare.ts'
 
-const folder = 'data/platforms'
-const files = (await readdir(folder)).filter((file) => file.endsWith('.json'))
-const entries = await Promise.all(
-  files.map(async (file) => ({
-    id: file.slice(0, -5),
-    data: platformSchema.parse(JSON.parse(await readFile(folder + '/' + file, 'utf8'))),
-  })),
-)
-validateDirectory(entries)
-const approved = targets(entries)
 const [mode, ...rest] = process.argv.slice(2)
 if (mode === '--verify-backup') {
   if (rest.length !== 2) throw Error('请提供备份文件路径和预存的 SHA-256')
 } else if (
   rest.length ||
   (mode &&
-    !['--run', '--init-node', '--node', '--publish', '--cloudflare', '--worker-config'].includes(
-      mode,
-    ))
+    ![
+      '--run',
+      '--init-node',
+      '--node',
+      '--publish',
+      '--cloudflare',
+      '--worker-config',
+      '--check-targets',
+    ].includes(mode))
 )
   throw Error('未知检测参数')
 const manual = mode === '--run'
-const source = mode && !manual ? checkNode(process.env, approved) : undefined
+const signed =
+  mode &&
+  !manual &&
+  (process.env.MONITOR_TARGETS_URL !== undefined || process.env.MONITOR_TARGETS_KEY !== undefined)
+if (signed && (mode === '--worker-config' || mode === '--init-node'))
+  throw Error('签名清单模式不重新生成配置或初始化历史')
+if (mode === '--check-targets' && !signed) throw Error('请先配置签名清单')
+const directory = signed ? undefined : await loadDirectory('data/platforms')
+const source =
+  !mode || manual
+    ? undefined
+    : directory
+      ? checkNode(process.env, directory.approved)
+      : nodeInfo(process.env)
 const dir = source ? '.monitor/' + source.node : '.monitor'
 const path = dir + '/history.json'
 if ((mode === '--cloudflare' || mode === '--worker-config') && !source?.node.startsWith('cf-'))
   throw Error('Cloudflare 线路须使用独立的 cf- 节点 ID')
 if (mode === '--node' && (source?.node.startsWith('cf-') || process.env.PROBE_URL))
   throw Error('请勿将本机观测写入 Cloudflare 节点')
+const approved =
+  directory?.approved ??
+  (await activeTargets(
+    process.env,
+    dir + '/targets.json',
+    mode === '--node' || mode === '--cloudflare',
+  ))
 if (mode === '--verify-backup' && source) {
   const { batch, samples } = verifyBackup(await readFile(rest[0]!), rest[1]!, source.node, approved)
   console.log(
@@ -62,14 +78,10 @@ if (mode === '--verify-backup' && source) {
     !source && !existsSync(path)
       ? []
       : parseHistory(JSON.parse(await readFile(path, 'utf8')), Date.now(), source?.node)
-  console.log(
-    '目录记录 %d，已审核检测目标 %d，历史序列 %d',
-    entries.length,
-    approved.length,
-    history.length,
-  )
+  if (directory) console.log('目录记录 %d', directory.count)
+  console.log('已审核检测目标 %d，历史序列 %d', approved.length, history.length)
   console.log('MONITOR_TARGETS_SHA256=' + fingerprint(approved))
-  if (mode) {
+  if (mode && mode !== '--check-targets') {
     if (manual) checkManual(process.env, approved)
     const put = source ? r2Uploader(process.env) : undefined
     let series = history

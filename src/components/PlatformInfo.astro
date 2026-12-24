@@ -76,11 +76,20 @@ const { id, data: p } = entry
     <>
       <section data-placeholder>
         <h2>{comparisonUrl && p.monitor ? '官网访问记录 · 主节点' : '官网访问记录'}</h2>
-        <p>
-          {monitorUrl && p.monitor
-            ? '启用 JavaScript 查看最新检测记录。'
-            : '暂无检测记录。我们核对了公开资料，未测试模型调用。'}
-        </p>
+        {monitorUrl && p.monitor ? (
+          <p>
+            启用 JavaScript 查看最新检测记录，或按平台标识 <code>{id}</code> 和官网地址查询
+            <a href={monitorUrl}>主线路数据</a>
+            {comparisonUrl && (
+              <>
+                、<a href={comparisonUrl}>对照线路数据</a>
+              </>
+            )}
+            。<a href="/rules/#data">数据说明</a>
+          </p>
+        ) : (
+          <p>暂无检测记录。我们核对了公开资料，未测试模型调用。</p>
+        )}
       </section>
       {monitorUrl && p.monitor && <History kind="homepage" url={p.homepage} quick={quick} />}
       {comparisonUrl && p.monitor && (

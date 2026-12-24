@@ -1,5 +1,6 @@
 ---
 import Guide from '../layouts/Guide.astro'
+import { monitorUrl, comparisonUrl } from '../lib/monitor-url'
 ---
 
 <Guide
@@ -10,6 +11,7 @@ import Guide from '../layouts/Guide.astro'
     ['listing', '收录标准'],
     ['sorting', '排序规则'],
     ['monitor', '检测标准'],
+    ['data', '公开数据'],
     ['archive', '归档与恢复'],
     ['review', '纠错与复核'],
   ]}
@@ -27,7 +29,7 @@ import Guide from '../layouts/Guide.astro'
     </p>
     <p>
       <strong>为什么有些平台还没收录？</strong>
-      我们会核对平台是否允许公开收录和定期访问官网。平台明确允许，或公开资料中未发现相关限制且官网访问规则允许时，才会收录。遇到限制、协议无法查阅或访问范围不清时，我们会暂缓收录，待补齐依据后复核。
+      我们分别核对公开资料和定期访问官网的条件。资料不足、访问限制存在冲突或适用范围不清时，会暂缓收录，待补齐依据后复核。
     </p>
     <p>
       <strong>只有登录页，也能申请收录吗？</strong>
@@ -40,7 +42,8 @@ import Guide from '../layouts/Guide.astro'
     </p>
     <p>
       准备好平台名称、官网网址、服务简介和可公开核对的链接，就可以<a href="/submit/">提交收录</a>
-      。维护者核对公开依据后再决定是否收录。
+      。平台运营方或其授权代表提交申请，即表示已阅读并接受<a href="#monitor">官网检测规则</a>
+      。有特殊访问限制，请在申请时注明。普通用户推荐的平台由我们独立审核。
     </p>
   </section>
   <section id="sorting">
@@ -69,8 +72,10 @@ import Guide from '../layouts/Guide.astro'
       “官网可达”表示该线路当时收到了成功响应。有些登录页或验证页也会返回成功响应。不同地区和线路的访问结果可能不同。
     </p>
     <p>
-      AIZZZ 每 4 小时检测一次审核过的官网，不请求 API 入口，也不调用模型。平台自己的状态页仅供参考。
-      “来源核对”日期指维护者查阅公开资料的时间。
+      平台收录后，北京直连和 Cloudflare 每 4
+      小时各匿名访问一次官网首页，按线路公开可达性、检测时间和近 30 天历史。检测不登录、不调用模型
+      API、不消耗账户额度，也不保存网页正文。平台运营方可随时通过<a href="/correct/">信息纠错</a>
+      申请调整或停止检测。 平台自己的状态页仅供参考。 “来源核对”日期指维护者查阅公开资料的时间。
     </p>
     <p>
       首页统计、排序和自动复核以主节点为准。速览和详情可对照北京直连与 Cloudflare
@@ -117,6 +122,25 @@ import Guide from '../layouts/Guide.astro'
       9
       次可达”。访问受限和跳转待核的次数不参与计算，没有检测也不算失败。日期按北京时间划分，选择日期可查看当天记录。
     </p>
+  </section>
+  <section id="data">
+    <h2>怎样查询和引用公开数据？</h2>
+    <p>
+      <a href="/platforms.json">下载平台目录（JSON）</a>
+      。引用资料时请链接到平台详情页，并注明来源核对日期。迁址后平台标识不变，旧域名只用于查询。已归档的平台不提供直达链接。
+    </p>
+    {monitorUrl && (
+      <p>
+        查看<a href={monitorUrl}>主线路摘要</a>
+        {comparisonUrl && (
+          <>
+            和<a href={comparisonUrl}>对照线路摘要</a>
+          </>
+        )}
+        。 在每份摘要中按平台标识和当前官网地址查找记录。引用时请注明线路和检测时间。满 12
+        小时的记录已过期，缺少记录时无法判断。官网可达不代表 API 调用正常。
+      </p>
+    )}
   </section>
   <section id="archive">
     <h2>平台什么时候会被归档？</h2>

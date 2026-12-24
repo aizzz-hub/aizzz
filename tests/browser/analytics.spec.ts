@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-test('仅正式站的公开内容加载一次统计，拦截脚本不影响搜索', async ({ page, request, baseURL }) => {
+test('手动统计按页面加载，隐私说明区分手动加载与托管服务自动注入', async ({
+  page,
+  request,
+  baseURL,
+}) => {
   const origin = 'https://aizzz.dev'
   const token = process.env.RELEASE === 'true' && process.env.PUBLIC_WEB_ANALYTICS_TOKEN?.trim()
   const scripts: string[] = []
@@ -32,8 +36,12 @@ test('仅正式站的公开内容加载一次统计，拦截脚本不影响搜�
     )
   }
   await page.goto(origin + '/about/')
-  await expect(page.locator('#privacy')).toContainText(
-    token ? 'Cloudflare Web Analytics' : '目前未启用访问统计',
+  const privacy = page.locator('#privacy')
+  await expect(privacy).toContainText('Cloudflare Web Analytics')
+  await expect(privacy).toContainText('页面路径')
+  await expect(privacy).toContainText(
+    token ? '收录、纠错和 404 页面除外' : '收录、纠错和 404 页面也在统计范围内',
   )
+  if (!token) await expect(privacy).toContainText('即使页面不存在，请求的网址路径也可能上报')
   expect(scripts).toHaveLength(token ? 2 : 0)
 })
