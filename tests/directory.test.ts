@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import { beijingDate, isRecent, rotation, searchKey, searchTerm } from '../src/lib/directory.ts'
 import { platformSchema, validateDirectory, domains } from '../src/lib/platform.ts'
+import { publicPlatform } from '../src/lib/public-directory.ts'
 
 const base = {
   name: '示例',
@@ -13,6 +14,20 @@ const base = {
   listed: '2026-12-01',
   verified: '2026-12-14',
 }
+test('下载目录不会绕过归档确认或让资源链接重新指向旧域名', () => {
+  for (const access of ['confirm', 'disabled']) {
+    const data = platformSchema.parse({
+      ...base,
+      resources: [{ label: '文档', url: base.source }],
+      archive: { date: '2026-12-20', reason: '停运', access },
+    })
+    const result = publicPlatform({ id: 'alpha', data }, new URL('https://example.org'))
+    assert.equal(result.detail, 'https://example.org/platform/alpha/')
+    assert.equal(result.domain, 'one.example.org')
+    assert.equal(JSON.stringify(result).includes(base.homepage), false)
+    assert.equal('homepage' in result, false)
+  }
+})
 test('北京时间跨日后，最近收录只保留当天及前六天', () => {
   const today = beijingDate(new Date('2026-12-14T16:00:00Z'))
   assert.equal(today, '2026-12-15')

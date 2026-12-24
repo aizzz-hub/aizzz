@@ -1,4 +1,4 @@
-import { beijingTime, dailyHistory, outcomes, type Observation } from '../lib/availability'
+import { beijingTime, dailyHistory, labels, outcomes, type Observation } from '../lib/availability'
 import type { Feed, Reading } from '../lib/feed'
 import { comparisonUrl, monitorUrl } from '../lib/monitor-url'
 import { fetchJSON, loadFeed, refreshBadges, setBadge } from './freshness'
@@ -108,6 +108,8 @@ export function renderInfo(info: HTMLElement, feed: Feed | undefined, failed = f
       (e) => e.id === info.dataset.platform && e.kind === kind && e.url === url,
     )
     if (!item || !feed) {
+      if (kind === 'homepage' && feed && !info.dataset.manual)
+        info.querySelector<HTMLElement>('.status')!.textContent = labels.unknown
       if (kind === 'homepage')
         placeholder.querySelector('p')!.textContent = failed
           ? '检测数据暂时无法加载。'

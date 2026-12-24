@@ -34,12 +34,13 @@ export function fingerprint(approved: Target[]) {
 }
 
 export function checkNode(env: NodeJS.ProcessEnv, approved: Target[]) {
-  if (
-    env.GITHUB_ACTIONS ||
-    !approved.length ||
-    env.MONITOR_TARGETS_SHA256 !== fingerprint(approved)
-  )
+  if (!approved.length || env.MONITOR_TARGETS_SHA256 !== fingerprint(approved))
     throw Error('请核对独立节点的批准清单与摘要')
+  return nodeInfo(env)
+}
+
+export function nodeInfo(env: NodeJS.ProcessEnv) {
+  if (env.GITHUB_ACTIONS) throw Error('独立节点不能在 GitHub Actions 中执行')
   const node = nodeId.parse(env.MONITOR_NODE)
   const label = env.MONITOR_LABEL?.trim()
   if (!label || label.length > 40) throw Error('请配置公开节点名称')

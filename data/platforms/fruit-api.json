@@ -1,0 +1,22 @@
+{
+  "name": "水果 AI 中转站",
+  "description": "提供多模型 API 接入，附 Chatbox 和 Cherry Studio 配置指南。",
+  "tags": ["OpenAI 兼容", "Anthropic 兼容", "Fruit API"],
+  "homepage": "https://www.cscxigua.com/",
+  "resources": [
+    {
+      "label": "接入指南",
+      "url": "https://www.cscxigua.com/guides/first-call.html"
+    },
+    {
+      "label": "模型价格",
+      "url": "https://www.cscxigua.com/pricing"
+    }
+  ],
+  "source": "https://www.cscxigua.com/",
+  "listed": "2026-12-24",
+  "verified": "2026-12-24",
+  "monitor": {
+    "homepage": "https://www.cscxigua.com/"
+  }
+}

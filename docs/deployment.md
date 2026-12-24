@@ -41,7 +41,7 @@ Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定
 | 仓库 Actions 变量 | `DEPLOY_SITE` | 默认关闭。准备好后填写 `true` |
 | 仓库 Actions 变量 | `PUBLIC_MONITOR_URL` | 主节点摘要，如 `https://data.example.org/nodes/primary/status.json` |
 | 仓库 Actions 变量 | `PUBLIC_MONITOR_COMPARE_URL` | 对照摘要，使用另一节点 ID，如 `https://data.example.org/nodes/secondary/status.json` |
-| 仓库 Actions 变量 | `PUBLIC_WEB_ANALYTICS_TOKEN` | 可选。留空关闭统计。只填 Web Analytics 公开站点标识，不得填 API 令牌 |
+| 仓库 Actions 变量 | `PUBLIC_WEB_ANALYTICS_TOKEN` | 可选。留空仅关闭项目手动脚本。只填 Web Analytics 公开站点标识，不得填 API 令牌 |
 | production 环境机密 | `CLOUDFLARE_ACCOUNT_ID` | 目标账户 ID |
 | production 环境机密 | `CLOUDFLARE_API_TOKEN` | 专用部署令牌 |
 
@@ -55,10 +55,12 @@ Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定
 
 ## 访问统计
 
-1. 默认留空。先核对 Cloudflare 控制台的自动注入状态，确保未自动插入脚本。若决定启用，在 [Web Analytics 的站点设置](https://developers.cloudflare.com/web-analytics/get-started/)选择手动安装，只复制 JS Snippet 中 `data-cf-beacon` 的 `token` 值（32 位十六进制）。不需要改动发布权限。
-2. 在正式仓库配置上表的公开站点标识，下一次主站发布生效。仅生产构建且 `RELEASE=true` 时输出加载逻辑。浏览器再次检查正式域名和协议。首页、目录详情、归档与说明页启用，404、收录和纠错页排除。关于页随构建配置显示隐私说明。
+自动注入和手动加载只选一种，避免重复上报。构建变量无法控制托管服务自动注入的统计脚本。请用浏览器检查实际响应和网络请求，并核对[隐私说明](../src/pages/about.astro)。仅查看静态产物无法确认线上状态。
+
+1. **自动注入。** 正式站当前由 Cloudflare 加载脚本，`PUBLIC_WEB_ANALYTICS_TOKEN` 留空。收录、纠错和 404 页面也在覆盖范围内，错误网址的路径可能上报。不要在路径中放入表单值、搜索词或敏感标识。
+2. **可选的手动加载。** 如需排除表单和 404 页，在 [Web Analytics 站点设置](https://developers.cloudflare.com/web-analytics/get-started/)关闭自动注入并选择手动安装。将 JS Snippet 的公开站点标识填入上述变量。仅生产构建且 `RELEASE=true` 时输出加载逻辑，浏览器再次检查正式域名和协议。
 3. 使用虚构输入验证请求地址、头和载荷，覆盖带片段链接、搜索、切换视图、表单、返回和页面隐藏。核对只加载一次，拦截后功能正常。检查实际请求响应和后台数据，勿将请求次数当成页面浏览量。本站保留 `no-referrer`，[官方 FAQ](https://developers.cloudflare.com/web-analytics/faq/) 提醒缺失来源头可能影响接收。若接收异常或发现敏感信息外传，停用统计并排查，不直接放宽来源策略。
-4. 关闭时在控制台停用该站点统计，并清空仓库变量后重新构建发布。旧产物仍可能包含加载代码，回滚前核对所选版本。
+4. 关闭时在控制台停用该站点统计，清空仓库变量并同步修改隐私说明后重新构建发布。旧产物仍可能包含加载代码，回滚前核对所选版本。
 
 ## 本地演练
 

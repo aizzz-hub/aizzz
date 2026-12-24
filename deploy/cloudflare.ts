@@ -4,6 +4,7 @@ interface Bindings {
   PROBE_TOKEN: string
   HOMEPAGES: Record<string, string>
   TARGETS_SHA256: string
+  TARGETS_PROOF?: { version: 1; revision: number; signature: string }
 }
 
 async function requestPage(url: URL, signal: AbortSignal) {
@@ -29,6 +30,14 @@ async function requestPage(url: URL, signal: AbortSignal) {
 export default {
   async fetch(request: Request, env: Bindings): Promise<Response> {
     const { pathname, search } = new URL(request.url)
+    if (pathname === '/targets' && !search && request.method === 'GET' && env.TARGETS_PROOF) {
+      // 清单和检测从同一份固定绑定读取，绝不把来访者提供的网址当作检测目标。
+      const { version, revision, signature } = env.TARGETS_PROOF
+      return Response.json(
+        { version, revision, signature, sha256: env.TARGETS_SHA256, homepages: env.HOMEPAGES },
+        { headers: { 'Cache-Control': 'no-store' } },
+      )
+    }
     const id = /^\/check\/([a-z0-9-]+)$/.exec(pathname)?.[1]
     if (
       !id ||

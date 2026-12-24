@@ -25,11 +25,32 @@ const entries = correction ? await catalog() : []
       <a href="/rules/#listing">查看收录标准</a>
     )}
   </p>
-  {!correction && (
+  {correction ? (
     <p>
-      请提供无需登录就能核对平台名称、官网地址和 API
-      服务内容的官方链接。官网只有登录页时，可以附上公开文档或公告。资料不足时暂缓收录。
+      运营方申请调整或停止检测时，请在更正说明中写明涉及的官网和希望调整的范围，在公开依据中填写可核实运营方身份的官方链接。我们会人工复核。
     </p>
+  ) : (
+    <>
+      <p>
+        请提供无需登录就能核对平台名称、官网地址和 API
+        服务内容的官方链接。官网只有登录页时，可以附上公开文档或公告。自荐或代为提交时，请在服务简介中注明与平台的关系。
+      </p>
+      <section id="monitor-note">
+        <h2>收录与检测说明</h2>
+        <p>
+          AIZZZ 提供免费收录服务。平台收录后，北京直连和 Cloudflare 两条线路每 4
+          小时各匿名访问一次官网首页，公开展示官网可达性、检测时间及近 30 天历史记录。
+        </p>
+        <p>检测无需登录，不调用模型 API，不消耗账户额度，不保存网页正文。</p>
+        <p>
+          平台运营方或其授权代表提交收录申请，即表示已阅读并接受上述检测规则。如有特殊访问限制，请在申请时注明。普通用户推荐的平台由我们独立审核。
+        </p>
+        <p>平台运营方可随时通过信息纠错入口申请调整或停止检测。</p>
+      </section>
+      <p>
+        <a href="/rules/#monitor">查看检测规则</a> · <a href="/correct/">信息纠错</a>
+      </p>
+    </>
   )}
   <form id="contribute" hidden autocomplete="off" data-title={title}>
     {correction && (
@@ -129,6 +150,9 @@ const entries = correction ? await catalog() : []
       if (!field.reportValidity()) return
       lines.push(field.closest('label')!.textContent?.trim() + ' — ' + text)
     }
+    for (const paragraph of document.querySelectorAll('#monitor-note > *')) {
+      lines.push(paragraph.textContent.trim())
+    }
     output.querySelector('textarea')!.value = lines.join('\n\n')
     output.hidden = false
     output.querySelector('h2')!.focus()
@@ -137,6 +161,9 @@ const entries = correction ? await catalog() : []
   form.hidden = false
 </script>
 <style>
+  #monitor-note {
+    margin-block: 20px 12px;
+  }
   form {
     display: grid;
     gap: 17px;

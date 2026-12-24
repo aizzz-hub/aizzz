@@ -16,6 +16,14 @@ const domain = new URL(homepage).hostname
 ---
 
 <Site
+  pageData={{
+    '@type': 'WebPage',
+    name: archive ? name + ' · 已归档' : name + ' 官网与平台资料',
+    description: archive ? archive.date + ' 已归档。' + archive.reason : description,
+    about: { '@type': 'Thing', name, ...(!archive && { url: homepage }) },
+    ...(!archive && { citation: entry.data.source }),
+    isPartOf: { '@type': 'WebSite', name: 'AIZZZ', url: Astro.site?.href },
+  }}
   title={archive ? `${name} · 已归档` : `${name} 官网与平台资料`}
   description={
     archive

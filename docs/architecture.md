@@ -29,10 +29,18 @@
 - [页面布局](../src/layouts/Site.astro)在静态 HTML 中写入标题、描述、规范链接、Open Graph 和大图分享卡片。首页另有 `WebSite` 结构化数据。分享图使用 1200 × 630 的 [PNG 文件](../public/social-preview.png)。规范地址只使用页面路径，不包含搜索词、分页、表单参数或片段。
 - [站点地图](../src/pages/sitemap.xml.ts)合并[可索引的固定页面](../src/lib/site.ts)与全部平台的永久详情地址。新增固定页面时需决定是否列入。归档详情保留原路径，说明归档日期和原因。检测时间和来源核对日期均不作为 `lastmod`。
 - [robots.txt](../src/pages/robots.txt.ts) 指明站点地图位置。提交、纠错和 404 页面通过 `noindex` 排除，不在 robots.txt 中禁止抓取，以便爬虫读取指令。部署时另行检查未知路径确实返回 HTTP 404。
+- 详情页的 `WebPage` 标记使用公开名称、简介、官网和来源。归档只保留文字信息和本站链接。JSON-LD 序列化时转义小于号，防止平台文案提前结束脚本。
+- [平台目录](../src/pages/platforms.json.ts)与 [llms.txt](../src/pages/llms.txt.ts) 由同一次静态构建生成。前者按稳定标识排序，顺序没有推荐含义。两者只提供已配置的公开观测地址，不读取节点历史、生成时效性结论或触发检测。
+
+### 读取公开目录
+
+`/platforms.json` 版本为 1。按 `platforms[].id` 关联永久链接 `detail`。`listed` 为首次收录日，`verified` 为人工核对日，`former` 保留历史域名、日期和原因。已归档记录保留 `domain` 和 `archive`，不输出官网、来源或资源网址。引用时遵守[数据许可](licensing.md)。
+
+分别读取 `observations.primary`、`observations.comparison` 指向的摘要，值为 `null` 时该线路未配置。按 `entries[].id`、`kind=homepage` 和 `url=homepage` 同时匹配。查看 `last.at`（Unix 毫秒）、`state` 和可选的 `success`。来源或时间不符、结果缺失时保留未知，满 12 小时按过期处理。按[读取器](../src/lib/feed.ts)核对同批历史，不能把旧域名的样本套到新地址上。
 
 ## 站点访问统计与隐私
 
-正式发布可[选配 Cloudflare Web Analytics](deployment.md#访问统计)。使用手动脚本，关闭 [SPA 跟踪](https://developers.cloudflare.com/web-analytics/get-started/web-analytics-spa/)，避免站内搜索、分页和切换视图产生额外导航统计。脚本只在浏览器地址与 Astro 配置的正式站点同源时异步加载，排除提交、纠错和 404 页。统计不可用时目录、搜索和详情照常工作。
+正式站由 Cloudflare 自动加载 [Web Analytics](deployment.md#访问统计)，覆盖收录、纠错和 404 页。仓库保留手动加载方式，启用前应关闭自动注入。手动模式只在正式域名的可索引页加载脚本，关闭 [SPA 跟踪](https://developers.cloudflare.com/web-analytics/get-started/web-analytics-spa/)。统计不可用时目录、搜索和详情照常工作。
 
 - 统计范围见[产品需求](product.md)。Cloudflare 提供[来源与设备等维度](https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/)，[页面性能数据](https://developers.cloudflare.com/web-analytics/data-metrics/core-web-vitals/)可能包含页面路径、元素选择器和资源 URL。
 - [官方 FAQ](https://developers.cloudflare.com/web-analytics/faq/)说明目前不记录查询字符串。搜索词保存在 URL 片段中，不能拼进路径、页面标题、元素标识或统计事件。不要在分享链接里带入表单内容。该说明只适用于 Web Analytics，不能据此断言其他日志的行为。

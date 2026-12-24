@@ -243,7 +243,7 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     unavailable = true
     await page.goto(base + '/#status=ok')
     await expect(page.locator('#no-coverage')).toHaveText('检测数据暂不可用')
-    await expect(page.locator('[data-id=healthy]:visible .status')).toHaveText('暂未检测')
+    await expect(page.locator('[data-id=healthy]:visible .status')).toHaveText('状态未加载')
     await expect(page.locator('[data-id=healthy]:visible a.visit')).toBeVisible()
     await expect(page.locator('[data-id=maintenance]:visible .status')).toHaveText('维护中')
     await page.goto(base + '/platform/healthy/')

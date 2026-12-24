@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test, expect } from './local'
 
 if (process.env.RELEASE === 'true') {
@@ -75,11 +76,14 @@ test('卡片主体打开速览并保持地址，详情链接进入独立页', as
   await cards.first().getByText('查看详情').click()
   await expect(page).toHaveURL(/\/platform\//)
   await page.getByRole('main').getByRole('link', { name: '信息纠错' }).click()
+  await expect(page.getByRole('link', { name: '查看检测规则' })).toHaveCount(0)
+  await expect(page.getByText(/申请调整或停止检测/)).toBeVisible()
   await expect(page.locator('[name=platform]')).not.toHaveValue('')
   await page.getByLabel('公开依据').fill('https://example.org/source')
   await page.getByLabel('更正说明').fill('更新官网地址')
   await page.getByRole('button', { name: '生成草稿' }).click()
   await expect(page.getByLabel('草稿内容')).toHaveValue(/更新官网地址/)
+  await expect(page.getByLabel('草稿内容')).not.toHaveValue(/收录与检测说明/)
 })
 test('主题可切换，窄屏布局不横向滚动', async ({ page }) => {
   await page.goto('/')
@@ -125,6 +129,12 @@ test('直接打开的目录无需脚本即可访问官网与详情', async ({ br
 
 test('用户输入只用于本地草稿，公开链接拒绝带凭据的地址', async ({ page }) => {
   await page.goto('/submit/')
+  await expect(page.getByRole('link', { name: '查看检测规则' })).toHaveAttribute(
+    'href',
+    '/rules/#monitor',
+  )
+  await expect(page.getByText(/平台运营方或其授权代表提交收录申请/)).toBeVisible()
+  await expect(page.getByText(/普通用户推荐的平台由我们独立审核/)).toBeVisible()
   const initial = page.url()
   await page.getByLabel('平台名称').fill('样例')
   const homepage = page.getByLabel('官网网址')
@@ -136,6 +146,14 @@ test('用户输入只用于本地草稿，公开链接拒绝带凭据的地址',
   await homepage.fill('https://example.org/')
   await page.getByRole('button', { name: '生成草稿' }).click()
   await expect(page.getByLabel('草稿内容')).toHaveValue(/公开说明/)
+  const draft = await page.getByLabel('草稿内容').inputValue()
+  expect(draft).toContain('已阅读并接受上述检测规则')
+  expect(draft).toContain('申请调整或停止检测')
+  const template = readFileSync('.github/ISSUE_TEMPLATE/listing.md', 'utf8')
+  const noticeStart = draft.indexOf('收录与检测说明')
+  expect(noticeStart).toBeGreaterThanOrEqual(0)
+  const notice = draft.slice(noticeStart)
+  expect(template.replaceAll('\r\n', '\n')).toContain(`## ${notice}\n\n[查看检测规则]`)
   await expect(page).toHaveURL(initial)
   const link = page.locator('#draft a')
   const repo = await page.locator('header a.git').getAttribute('href')

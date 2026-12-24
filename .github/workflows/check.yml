@@ -89,6 +89,8 @@ jobs:
           test -s dist/index.html
           test -s dist/404.html
           test -s dist/sitemap.xml
+          test -s dist/platforms.json
+          test -s dist/llms.txt
           node deploy/site/node_modules/wrangler/bin/wrangler.js deploy --config deploy/site/wrangler.jsonc --dry-run
           # 排队顺序可能与提交顺序不同，旧任务不得覆盖新版。
           head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)

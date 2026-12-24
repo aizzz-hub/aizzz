@@ -6,8 +6,9 @@ import '../styles/base.css'
 interface Props {
   title: string
   description: string
+  pageData?: Record<string, unknown>
 }
-const { title, description } = Astro.props
+const { title, description, pageData } = Astro.props
 const pageTitle = title + ' · AIZZZ'
 const path = Astro.url.pathname.replace(/\/?$/, '/')
 const indexable = directoryPages.includes(path) || path.startsWith('/platform/')
@@ -67,6 +68,12 @@ const groups = [
     {indexable ? (
       <>
         <link rel="canonical" href={canonical} />
+        <link
+          rel="describedby"
+          type="application/json"
+          href="/platforms.json"
+          title="平台目录及观测数据入口"
+        />
         <meta property="og:site_name" content="AIZZZ" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="zh_CN" />
@@ -87,17 +94,16 @@ const groups = [
     ) : (
       <meta name="robots" content="noindex" />
     )}
-    {path === '/' && (
+    {(path === '/' || pageData) && (
       <script
         is:inline
         type="application/ld+json"
         set:html={JSON.stringify({
           '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          name: 'AIZZZ',
+          ...(pageData ?? { '@type': 'WebSite', name: 'AIZZZ' }),
           url: canonical,
           inLanguage: 'zh-CN',
-        })}
+        }).replaceAll('<', '\\u003c')}
       />
     )}
     <script is:inline>
