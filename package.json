@@ -1,12 +1,13 @@
 {
   "name": "aizzz",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "engines": {
     "node": "^24.0.0"
   },
   "scripts": {
+    "listing": "node scripts/listings.ts",
     "monitor": "node scripts/monitor.ts",
     "targets": "node scripts/targets.ts",
     "dev": "astro dev",

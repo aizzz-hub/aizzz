@@ -1,0 +1,112 @@
+import { strict as assert } from 'node:assert'
+import { test } from 'node:test'
+import { platformSchema } from '../src/lib/platform.ts'
+import { draftFromIssue, draftFromUrl, reviewBatch, addChanges } from '../scripts/listing.ts'
+
+const original = {
+  number: 8,
+  title: '[收录] Example',
+  state: 'open',
+  body: '## 平台名称和官网\n\n官网：https://one.example.org/\n\n## 服务简介\n\n宣传词\n\n## 公开依据\n\n- https://one.example.org/docs',
+}
+const date = '2026-12-24'
+const item = {
+  ...draftFromUrl('https://one.example.org/'),
+  id: 'example',
+  name: '示例',
+  description: '公开接口',
+  source: 'https://one.example.org/docs',
+  reviewed: true,
+  approveHomepage: true,
+}
+
+test('两版 Issue 都只能生成未审核草稿，草稿不复制外部宣传词或授权字段', () => {
+  for (const body of [
+    original.body,
+    '提交收录\n\n平台名称 — 示例\n\n官网网址 — https://one.example.org/\n\n公开依据 — https://one.example.org/docs\n\n服务简介 — 宣传词\n\n同意未来检测此地址 — https://one.example.org/api',
+  ]) {
+    const draft = draftFromIssue(8, { ...original, body })
+    assert.equal(draft.homepage, item.homepage)
+    assert.equal(draft.source, item.source)
+    assert.equal(draft.description, '')
+    assert.equal(draft.reviewed, false)
+    assert.equal(draft.approveHomepage, false)
+    assert.equal(draft.issue.number, 8)
+    assert.equal(JSON.stringify(draft).includes('/api'), false)
+    assert.notEqual(
+      draft.issue.digest,
+      draftFromIssue(8, { ...original, body: body + '!' }).issue.digest,
+    )
+  }
+  for (const v of [{ state: 'closed' }, { pull_request: {} }, { number: 9 }, { title: '纠错' }])
+    assert.throws(() => draftFromIssue(8, { ...original, ...v }))
+})
+
+test('Issue 与自主发现合批，只生成审核过的官网，日志不暴露内部信息', () => {
+  const draft = draftFromIssue(8, original)
+  const other = { ...item, id: 'second', name: '另一个', homepage: 'https://two.example.org/' }
+  const batch = reviewBatch([{ ...item, issue: draft.issue }, other], [], date)
+  assert.equal(batch.length, 2)
+  assert.deepEqual(batch[0]?.data.monitor, { homepage: item.homepage })
+  assert.equal(batch[1]?.data.listed, date)
+  assert.equal(JSON.stringify(batch[0]?.data).includes('issue'), false)
+  const changelog = addChanges('# 更新日志\n\n## v1.0.0\n', batch)
+  assert.match(changelog, /## 未发布/)
+  assert.match(changelog, /\/platform\/second\//)
+  assert.equal(addChanges(changelog, batch), changelog)
+})
+
+test('拒绝未审核、跨目录写入、夹带检测地址、隐私参数、重复 ID 和历史域名', () => {
+  const past = {
+    id: 'past',
+    data: platformSchema.parse({
+      name: '旧站',
+      description: '已迁移',
+      homepage: 'https://past.example.org/',
+      source: item.source,
+      tags: [],
+      resources: [],
+      listed: date,
+      verified: date,
+      former: [{ host: 'one.example.org', date, reason: '迁址' }],
+    }),
+  }
+  assert.throws(() => reviewBatch([item], [past], date))
+  assert.throws(() => reviewBatch([item, item], [], date))
+  for (const change of [
+    { id: '../x' },
+    { id: 'past' },
+    { id: 'con' },
+    { reviewed: false },
+    { approveHomepage: false },
+    { monitor: { api: 'https://one.example.org/api' } },
+    { source: item.source + '?token=x' },
+    { resources: [{ label: '注册', url: 'https://two.example.org/?ref=test' }] },
+    { homepage: 'https://two.example.org/foo' },
+    { name: 'X](https://invalid/)' },
+  ]) {
+    assert.throws(() =>
+      reviewBatch(
+        [
+          item,
+          {
+            ...item,
+            id: 'second',
+            name: '另一个',
+            homepage: 'https://two.example.org/',
+            ...change,
+          },
+        ],
+        [{ ...past, data: { ...past.data, former: [] } }],
+        date,
+      ),
+    )
+  }
+  for (const link of [
+    'http://one.example.org',
+    'https://one.example.org/?ref=1',
+    'https://user@one.example.org',
+    'https://127.0.0.1/',
+  ])
+    assert.throws(() => draftFromUrl(link))
+})
