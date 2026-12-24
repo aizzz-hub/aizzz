@@ -1,5 +1,6 @@
 ---
 import { ArrowRight, ExternalLink } from '@lucide/astro'
+import { z } from 'astro/zod'
 import Guide from '../layouts/Guide.astro'
 import { catalog } from '../lib/catalog'
 import { repository } from '../lib/site'
@@ -56,7 +57,13 @@ const entries = correction ? await catalog() : []
       </p>
     </>
   )}
-  <form id="contribute" hidden autocomplete="off" data-title={title}>
+  <form
+    id="contribute"
+    hidden
+    autocomplete="off"
+    data-title={title}
+    data-domain={z.regexes.domain.source}
+  >
     {!correction && (
       <label>
         提交身份
@@ -148,7 +155,10 @@ const entries = correction ? await catalog() : []
   </div>
 </Guide>
 <script>
+  import { normalizeHomepage } from '../lib/directory'
+
   const form = document.querySelector<HTMLFormElement>('#contribute')!
+  const domain = new RegExp(form.dataset.domain!)
   const record = form.querySelector<HTMLSelectElement>('#record')
   const role = form.querySelector<HTMLSelectElement>('#role')
   const future = form.querySelector<HTMLFieldSetElement>('#future')
@@ -156,7 +166,7 @@ const entries = correction ? await catalog() : []
   const consent = form.querySelector<HTMLInputElement>('#consent')
   const output = document.querySelector<HTMLElement>('#draft')!
   if (role && future && health && consent) {
-    const updateRole = () => {
+    const resetScope = () => {
       future.disabled = future.hidden = role.value === 'reader'
       health.value = ''
       health.setCustomValidity('')
@@ -164,8 +174,9 @@ const entries = correction ? await catalog() : []
       consent.setCustomValidity('')
       output.hidden = true
     }
-    role.addEventListener('change', updateRole)
-    updateRole()
+    role.addEventListener('change', resetScope)
+    form.querySelector('[name=website]')!.addEventListener('input', resetScope)
+    resetScope()
     health.addEventListener('input', () => {
       consent.checked = false
       consent.setCustomValidity('')
@@ -188,6 +199,15 @@ const entries = correction ? await catalog() : []
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
       event.target.setCustomValidity('')
   })
+  function isPublicLink(url: URL) {
+    return (
+      url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
+      domain.test(url.hostname)
+    )
+  }
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     const lines = [form.dataset.title]
@@ -195,37 +215,29 @@ const entries = correction ? await catalog() : []
     for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
       'input[name],textarea[name]',
     )) {
-      const text = field.value.trim()
+      let text = field.value.trim()
       if (!text) field.setCustomValidity('请填写有效内容')
       if (field.type === 'url' && text) {
         const url = new URL(text)
-        if (url.protocol !== 'https:' || url.username || url.password)
-          field.setCustomValidity('请填写不含账号或密码的公开 HTTPS 链接')
+        if (!isPublicLink(url))
+          field.setCustomValidity('请填写使用公开域名的 HTTPS 链接，不带账号、密码或自定义端口')
       }
       if (!field.reportValidity()) return
-      if (
-        field.name === 'website' &&
-        !record &&
-        new URL(text).origin + '/' !== new URL(text).href
-      ) {
-        field.setCustomValidity('请填写官网根地址，不带路径或邀请参数')
-        field.reportValidity()
-        return
+      if (field.name === 'website' && !record) {
+        const homepage = normalizeHomepage(text)
+        if (!homepage) {
+          field.setCustomValidity('请填写官网根地址，不带路径或邀请参数')
+          field.reportValidity()
+          return
+        }
+        text = homepage
       }
       lines.push(field.closest('label')!.textContent?.trim() + ' — ' + text)
     }
     if (future && !future.disabled && health && consent && (health.value || consent.checked)) {
       const url = health.value ? new URL(health.value) : null
-      if (
-        !url ||
-        url.protocol !== 'https:' ||
-        url.username ||
-        url.password ||
-        url.port ||
-        url.pathname === '/' ||
-        /[?#]/.test(health.value)
-      ) {
-        health.setCustomValidity('请填写不带密钥、查询参数或片段的 HTTPS 健康检查路径')
+      if (!url || !isPublicLink(url) || url.pathname === '/' || /[?#]/.test(health.value)) {
+        health.setCustomValidity('请使用公开域名的 HTTPS 健康检查路径，不带密钥、查询参数或片段')
         health.reportValidity()
         return
       }

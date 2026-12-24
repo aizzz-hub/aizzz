@@ -42,6 +42,23 @@ test('两版 Issue 都只能生成未审核草稿，草稿不复制外部宣传�
     assert.throws(() => draftFromIssue(8, { ...original, ...v }))
 })
 
+test('手动输入和 Issue 官网规则一致，规范化主机名及默认端口，不能忽略路径或特殊端口', () => {
+  for (const url of ['https://One.Example.org', 'https://one.example.org:443/']) {
+    assert.equal(draftFromUrl(url).homepage, item.homepage)
+    assert.equal(
+      draftFromIssue(8, { ...original, body: '官网网址 — ' + url }).homepage,
+      item.homepage,
+    )
+  }
+  assert.equal(draftFromUrl('https://例子.org').homepage, new URL('https://例子.org').href)
+  for (const url of [
+    'https://one.example.org:9000/',
+    'https://one.example.org/path/..',
+    'https://one.example.org/?token=abc',
+  ])
+    assert.throws(() => draftFromUrl(url))
+})
+
 test('Issue 与自主发现合批，只生成审核过的官网，日志不暴露内部信息', () => {
   const draft = draftFromIssue(8, original)
   const other = { ...item, id: 'second', name: '另一个', homepage: 'https://two.example.org/' }

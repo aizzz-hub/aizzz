@@ -36,6 +36,7 @@ function read(
     other?: boolean
     broken?: boolean
     metadata?: boolean
+    outdatedDetail?: boolean
   } = {},
 ) {
   return async (url: string) => {
@@ -48,7 +49,24 @@ function read(
           comparison: 'https://data.aizzz.dev/nodes/comparison/status.json',
         },
       }
-    if (url === platform.detail) return '<link rel="canonical" href="' + platform.detail + '">'
+    if (url === platform.detail) {
+      const page = {
+        '@type': 'WebPage',
+        url: platform.detail,
+        about: {
+          name: platform.name,
+          url: options.outdatedDetail ? 'https://old.example.org/' : platform.homepage,
+        },
+      }
+      return (
+        '<link rel="canonical" href="' +
+        platform.detail +
+        '">' +
+        '<script type="application/ld+json">' +
+        JSON.stringify(page) +
+        '</script>'
+      )
+    }
     const node = nodes.find((n) => url.includes('/nodes/' + n + '/'))
     assert.ok(node)
     const header = { version: 1, node, batch: at }
@@ -76,6 +94,28 @@ test('按公开资料、详情页和双线路同批历史验收，不接受单�
   for (const invalid of [{ missing: true }, { other: true }, { broken: true }, { metadata: true }])
     await assert.rejects(verifyPublished([item], read(invalid), at))
   await assert.rejects(verifyPublished([item], read(), at + 12 * 3600000))
+})
+test('详情页沿用相同规范地址但仍指向旧官网时不能通过验收', async () => {
+  await assert.rejects(verifyPublished([item], read({ outdatedDetail: true }), at))
+})
+
+test('读取申请评论期间改动正文或关闭申请，不发送完成通知', async () => {
+  for (const changed of [
+    { ...issue, body: issue.body + ' 有新限制' },
+    { ...issue, state: 'closed' },
+  ]) {
+    let source = issue
+    const writes: string[] = []
+    const github: Github = async (path, method = 'GET') => {
+      if (method !== 'GET') writes.push(method)
+      if (!path.includes('/comments')) return source
+      source = changed
+      return []
+    }
+    if (changed.state === 'closed') await finishIssue(item, 'owner', github)
+    else await assert.rejects(finishIssue(item, 'owner', github))
+    assert.deepEqual(writes, [])
+  }
 })
 test('收尾检查 Issue 更新，回复成功但关闭失败时可以重试，外部用户不能伪造已回复', async () => {
   const comments: { body: string; user: { login: string } }[] = []

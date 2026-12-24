@@ -34,6 +34,14 @@ export async function verifyPublished(
       !html.includes('<link rel="canonical" href="' + expected.detail + '"')
     )
       throw Error('详情页地址不匹配 ' + item.id)
+    const metadata = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]
+    const page = z.object({
+      '@type': z.literal('WebPage'),
+      url: z.literal(expected.detail),
+      about: z.object({ name: z.literal(item.data.name), url: z.literal(item.data.homepage) }),
+    })
+    if (!metadata || !page.safeParse(JSON.parse(metadata)).success)
+      throw Error('详情页平台或官网不匹配 ' + item.id)
   }
   for (const url of [primary, comparison]) {
     const node = new URL(url).pathname.split('/')[2]!
@@ -76,9 +84,13 @@ export function checkIssue(item: Listing, input: unknown) {
 export async function finishIssue(item: Listing, login: string, github: Github) {
   if (!item.issue) return
   const path = '/issues/' + item.issue.number
-  const current = await github(path)
-  if (z.object({ state: z.string() }).parse(current).state === 'closed') return
-  checkIssue(item, current)
+  async function stillOpen() {
+    const current = await github(path)
+    if (z.object({ state: z.string() }).parse(current).state === 'closed') return false
+    checkIssue(item, current)
+    return true
+  }
+  if (!(await stillOpen())) return
   const body = reply(item)
   // 上次已回复但关闭请求中断时，只补做关闭。不能让其他账号冒充维护者。
   for (let page = 1; ; page++) {
@@ -88,10 +100,11 @@ export async function finishIssue(item: Listing, login: string, github: Github) 
     if (comments.some((c) => c.user?.login === login && c.body.replaceAll('\r\n', '\n') === body))
       break
     if (comments.length < 100) {
+      if (!(await stillOpen())) return
       await github(path + '/comments', 'POST', { body })
       break
     }
   }
-  checkIssue(item, await github(path))
+  if (!(await stillOpen())) return
   await github(path, 'PATCH', { state: 'closed', state_reason: 'completed' })
 }

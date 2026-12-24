@@ -186,11 +186,11 @@ async function main() {
   }
   if (command === 'prepare') return prepare(batch)
   if (command === 'pr') return submitPr(batch)
-  for (const item of batch)
-    if (item.issue) console.log('回复草稿 #' + item.issue.number + '\n' + reply(item))
   await verifyPublished(batch, request)
   console.log('线上目录、详情、双线摘要和历史已通过验收')
   if (!values.send) {
+    for (const item of batch)
+      if (item.issue) console.log('回复草稿 #' + item.issue.number + '\n' + reply(item))
     console.log('仅预览，未发送或关闭申请。')
     return
   }

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { z } from 'astro/zod'
+import { normalizeHomepage } from '../src/lib/directory.ts'
 import {
   homepageSchema,
   platformSchema,
@@ -37,7 +38,7 @@ const submission = z.strictObject({
 export type Listing = RecordEntry & { issue?: z.infer<typeof issueRef> | undefined }
 
 export function draftFromUrl(value: string) {
-  const homepage = homepageSchema.parse(value.endsWith('/') ? value : value + '/')
+  const homepage = homepageSchema.parse(normalizeHomepage(value))
   return {
     id: '',
     name: '',
