@@ -20,6 +20,13 @@ export function normalize(text: string) {
     .replace(/[\s._-]+/g, '')
 }
 
+// 先排除路径和参数，避免 URL 规范化把 /path/.. 等输入悄悄改成根地址。
+export function normalizeHomepage(value: string) {
+  if (!/^https:\/\/[^/\\?#@\s]+\/?$/i.test(value) || !URL.canParse(value)) return
+  const url = new URL(value)
+  return url.port ? undefined : url.href
+}
+
 // 目录地址可能被复制分享，不能把粘贴的网址、访问参数和凭据原样写入历史记录。
 export function searchTerm(value: string) {
   const text = value.trim()

@@ -49,6 +49,8 @@ Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定
 
 ## 发布新版本
 
+准备发布 PR 时，按本批次汇总[更新日志](../CHANGELOG.md)，核对 `package.json`、`package-lock.json` 和计划使用的版本号。多家平台可以随同一版本发布。仅记录已核实的公开变更，日常检测结果留在平台详情页。
+
 1. 确认 `main` 的验证已通过，核对要发布的提交。在本地执行 `git fetch origin main --tags`，用 `git log -1 origin/main` 确认版本。
 2. 选用未使用过的标签名。例如，执行 `git tag -a v1.0.0 origin/main -m "v1.0.0"`，再执行 `git push origin refs/tags/v1.0.0`。每次只推送一个发布标签，无需创建 GitHub Release。
 3. 在 Actions 中打开该标签的 Verify 运行。确认 `verify`、`deploy` 和实际上传步骤均成功，再对照 Cloudflare 当前版本的提交 SHA。若发布过程中 `main` 已前进，先审查新提交，再用新标签发布。保留旧标签。

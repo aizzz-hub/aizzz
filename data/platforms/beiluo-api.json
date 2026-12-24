@@ -1,0 +1,11 @@
+{
+  "name": "北洛API",
+  "description": "提供多模型 API 接入，可按分组选择模型，并设置用量上限。",
+  "tags": ["Beiluo API", "模型分组", "AI 编程"],
+  "homepage": "https://beiluoxi.xyz/",
+  "resources": [{ "label": "接入文档", "url": "https://beiluoxi.xyz/help" }],
+  "source": "https://beiluoxi.xyz/home",
+  "listed": "2026-12-24",
+  "verified": "2026-12-24",
+  "monitor": { "homepage": "https://beiluoxi.xyz/" }
+}

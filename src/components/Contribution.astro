@@ -1,5 +1,6 @@
 ---
 import { ArrowRight, ExternalLink } from '@lucide/astro'
+import { z } from 'astro/zod'
 import Guide from '../layouts/Guide.astro'
 import { catalog } from '../lib/catalog'
 import { repository } from '../lib/site'
@@ -33,17 +34,21 @@ const entries = correction ? await catalog() : []
     <>
       <p>
         请提供无需登录就能核对平台名称、官网地址和 API
-        服务内容的官方链接。官网只有登录页时，可以附上公开文档或公告。自荐或代为提交时，请在服务简介中注明与平台的关系。
+        服务内容的官方链接。官网只有登录页时，可以附上公开文档或公告。我们会核对资料、访问规则和重复域名。
       </p>
       <section id="monitor-note">
-        <h2>收录与检测说明</h2>
+        <h2>收录与检测说明（第 2 版）</h2>
         <p>
           AIZZZ 提供免费收录服务。平台收录后，北京直连和 Cloudflare 两条线路每 4
           小时各匿名访问一次官网首页，公开展示官网可达性、检测时间及近 30 天历史记录。
         </p>
-        <p>检测无需登录，不调用模型 API，不消耗账户额度，不保存网页正文。</p>
+        <p>目前只检测官网。检测不登录、不使用密钥、不调用模型、不消耗账户额度，不保存响应正文。</p>
         <p>
           平台运营方或其授权代表提交收录申请，即表示已阅读并接受上述检测规则。如有特殊访问限制，请在申请时注明。普通用户推荐的平台由我们独立审核。
+        </p>
+        <p>
+          未来如需检测公开 API 健康检查入口，运营方或授权代表可另行指定一个允许匿名 GET
+          的免费地址并明确同意。启用后，该入口的线路、频率、公开范围和限制与官网相同。留空不影响官网收录。
         </p>
         <p>平台运营方可随时通过信息纠错入口申请调整或停止检测。</p>
       </section>
@@ -52,7 +57,23 @@ const entries = correction ? await catalog() : []
       </p>
     </>
   )}
-  <form id="contribute" hidden autocomplete="off" data-title={title}>
+  <form
+    id="contribute"
+    hidden
+    autocomplete="off"
+    data-title={title}
+    data-domain={z.regexes.domain.source}
+  >
+    {!correction && (
+      <label>
+        提交身份
+        <select id="role">
+          <option value="reader">普通用户推荐</option>
+          <option value="operator">平台运营方自荐</option>
+          <option value="delegate">授权代表代投</option>
+        </select>
+      </label>
+    )}
     {correction && (
       <label>
         原记录
@@ -68,7 +89,7 @@ const entries = correction ? await catalog() : []
     )}
     <label>
       平台名称
-      <input name="platform" required maxlength="80" readonly={correction} />
+      <input name="platform" required maxlength="40" readonly={correction} />
     </label>
     <label>
       {correction ? '原记录网址' : '官网网址'}
@@ -88,6 +109,25 @@ const entries = correction ? await catalog() : []
       {correction ? '更正说明' : '服务简介'}
       <textarea name="note" rows="3" required maxlength="800"></textarea>
     </label>
+    {!correction && (
+      <fieldset id="future" hidden disabled>
+        <legend>未来的 API 入口检测（选填）</legend>
+        <p id="health-help">只填写允许公开的 HTTPS 地址，不带参数或密钥。当前不会发起请求。</p>
+        <label>
+          公开健康检查地址
+          <input
+            id="health"
+            type="url"
+            aria-describedby="health-help"
+            placeholder="https://example.org/health"
+          />
+        </label>
+        <label class="consent">
+          <input id="consent" type="checkbox" />
+          同意未来检测此地址，并按上述范围公开结果
+        </label>
+      </fieldset>
+    )}
     <p>请移除邀请码、密钥、聊天记录和个人信息。草稿只在本机生成。</p>
     <button class="primary" type="submit">
       生成草稿 <ArrowRight size={15} aria-hidden="true" />
@@ -115,9 +155,34 @@ const entries = correction ? await catalog() : []
   </div>
 </Guide>
 <script>
+  import { normalizeHomepage } from '../lib/directory'
+
   const form = document.querySelector<HTMLFormElement>('#contribute')!
+  const domain = new RegExp(form.dataset.domain!)
   const record = form.querySelector<HTMLSelectElement>('#record')
+  const role = form.querySelector<HTMLSelectElement>('#role')
+  const future = form.querySelector<HTMLFieldSetElement>('#future')
+  const health = form.querySelector<HTMLInputElement>('#health')
+  const consent = form.querySelector<HTMLInputElement>('#consent')
   const output = document.querySelector<HTMLElement>('#draft')!
+  if (role && future && health && consent) {
+    const resetScope = () => {
+      future.disabled = future.hidden = role.value === 'reader'
+      health.value = ''
+      health.setCustomValidity('')
+      consent.checked = false
+      consent.setCustomValidity('')
+      output.hidden = true
+    }
+    role.addEventListener('change', resetScope)
+    form.querySelector('[name=website]')!.addEventListener('input', resetScope)
+    resetScope()
+    health.addEventListener('input', () => {
+      consent.checked = false
+      consent.setCustomValidity('')
+    })
+    consent.addEventListener('input', () => health.setCustomValidity(''))
+  }
   if (record) {
     const fill = () => {
       const selected = record.selectedOptions[0]?.dataset
@@ -134,21 +199,54 @@ const entries = correction ? await catalog() : []
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
       event.target.setCustomValidity('')
   })
+  function isPublicLink(url: URL) {
+    return (
+      url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
+      domain.test(url.hostname)
+    )
+  }
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     const lines = [form.dataset.title]
+    if (role) lines.push('提交身份 — ' + role.selectedOptions[0]!.text)
     for (const field of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-      'input,textarea',
+      'input[name],textarea[name]',
     )) {
-      const text = field.value.trim()
+      let text = field.value.trim()
       if (!text) field.setCustomValidity('请填写有效内容')
       if (field.type === 'url' && text) {
         const url = new URL(text)
-        if (url.protocol !== 'https:' || url.username || url.password)
-          field.setCustomValidity('请填写不含账号或密码的公开 HTTPS 链接')
+        if (!isPublicLink(url))
+          field.setCustomValidity('请填写使用公开域名的 HTTPS 链接，不带账号、密码或自定义端口')
       }
       if (!field.reportValidity()) return
+      if (field.name === 'website' && !record) {
+        const homepage = normalizeHomepage(text)
+        if (!homepage) {
+          field.setCustomValidity('请填写官网根地址，不带路径或邀请参数')
+          field.reportValidity()
+          return
+        }
+        text = homepage
+      }
       lines.push(field.closest('label')!.textContent?.trim() + ' — ' + text)
+    }
+    if (future && !future.disabled && health && consent && (health.value || consent.checked)) {
+      const url = health.value ? new URL(health.value) : null
+      if (!url || !isPublicLink(url) || url.pathname === '/' || /[?#]/.test(health.value)) {
+        health.setCustomValidity('请使用公开域名的 HTTPS 健康检查路径，不带密钥、查询参数或片段')
+        health.reportValidity()
+        return
+      }
+      if (!consent.checked) {
+        consent.setCustomValidity('请明确同意，或清空地址以仅申请官网检测')
+        consent.reportValidity()
+        return
+      }
+      lines.push('同意未来检测此地址并公开结果 — ' + url.href)
     }
     for (const paragraph of document.querySelectorAll('#monitor-note > *')) {
       lines.push(paragraph.textContent.trim())
@@ -188,6 +286,30 @@ const entries = correction ? await catalog() : []
   }
   input[readonly] {
     color: var(--muted);
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 16px 16px;
+  }
+  legend {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  input[type='checkbox'] {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    padding: 0;
+    margin: 2px 0 0;
   }
   textarea {
     resize: vertical;

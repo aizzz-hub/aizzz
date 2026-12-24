@@ -13,7 +13,7 @@ AIZZZ 是面向中文开发者的**开源 AI 中转站导航**。我们整理第
 
 **免费收录，不做付费排名。** 浏览目录无需登录，官网链接不带邀请码。
 
-[**访问官网 ↗**](https://aizzz.dev/) · [平台数据（JSON）](data/platforms/) · [快速开始](#快速开始) · [参与贡献](#参与贡献) · [问题反馈](https://github.com/aizzz-hub/aizzz/issues/new/choose) · [收录规则](docs/product.md#收录与信息维护) · [开源许可](#开源许可与品牌)
+[**访问官网 ↗**](https://aizzz.dev/) · [平台数据（JSON）](data/platforms/) · [更新日志](CHANGELOG.md) · [快速开始](#快速开始) · [参与贡献](#参与贡献) · [问题反馈](https://github.com/aizzz-hub/aizzz/issues/new/choose) · [收录规则](docs/product.md#收录与信息维护) · [开源许可](#开源许可与品牌)
 
 ## 项目预览
 
@@ -68,6 +68,7 @@ npm run dev
 | `npm run build` | 生成静态网站到 `dist/` |
 | `npm run preview` | 在本地预览已构建的网站 |
 | `npm run monitor` | 离线校验目录和检测清单，不访问平台官网 |
+| `npm run listing` | [批量收录](docs/listing.md)，从申请或官网生成待审资料，预览 PR 并核对上线结果 |
 | `npm run targets` | 对照[签名清单](docs/target-releases.md)列出检测范围变化，默认不发布 |
 | `npm run verify` | 检查格式、代码规范和类型，运行单元测试并构建 |
 | `npm run test:e2e` | 在构建后运行浏览器测试，首次使用见[测试说明](CONTRIBUTING.md#修改代码和文档) |
