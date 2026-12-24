@@ -36,12 +36,12 @@ test('本地批次默认预览，全批验证后只新增文件，重复运行�
       source: row.homepage,
       description: '示例说明',
       reviewed: true,
-      approveHomepage: i === 0,
+      approveHomepage: i === 0 ? row.homepage : '',
     })
   await writeFile(file, JSON.stringify(items))
   assert.notEqual(run('prepare', '--write').status, 0)
   assert.deepEqual(await readdir(join(cwd, 'data/platforms')), [])
-  items[1].approveHomepage = true
+  items[1].approveHomepage = items[1].homepage
   await writeFile(file, JSON.stringify(items))
   const preview = run('prepare')
   assert.equal(preview.status, 0, preview.stderr)

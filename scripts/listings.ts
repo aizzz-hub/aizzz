@@ -5,8 +5,15 @@ import { format } from 'prettier'
 import { z } from 'astro/zod'
 import { beijingDate } from '../src/lib/directory.ts'
 import { platformSchema } from '../src/lib/platform.ts'
-import { addChanges, draftFromIssue, draftFromUrl, reviewBatch, type Listing } from './listing.ts'
-import { checkIssue, finishIssue, reply, verifyPublished, type Github } from './listing-release.ts'
+import { addChanges, draftFromUrl, reviewBatch, type Listing } from './listing.ts'
+import {
+  captureIssue,
+  checkIssue,
+  finishIssue,
+  reply,
+  verifyPublished,
+  type Github,
+} from './listing-release.ts'
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -57,7 +64,10 @@ async function draft() {
   const entries = (values.homepage ?? []).map(draftFromUrl)
   for (const raw of values.issue ?? []) {
     if (!/^[1-9]\d{0,8}$/.test(raw)) throw Error('请提供数字 Issue 编号')
-    entries.push(draftFromIssue(Number(raw), await github('/issues/' + raw)))
+    const candidate = await captureIssue(Number(raw), github)
+    if (!candidate.source)
+      console.warn('#' + raw + ' 无法安全提取公开依据，请手动核对并填写干净的 HTTPS 链接。')
+    entries.push(candidate)
   }
   if (!entries.length) throw Error('请提供 --issue 编号或 --homepage 官网，支持重复使用')
   await mkdir('.monitor/listings', { recursive: true })
@@ -67,7 +77,7 @@ async function draft() {
       entries.length +
       ' 家待审草稿 ' +
       file +
-      '。请核实公开资料及检测条件后再填写两项审核结论。',
+      '。请核实公开资料、申请评论及检测条件，在 approveHomepage 填写批准的官网根地址。',
   )
 }
 
@@ -181,22 +191,28 @@ async function main() {
         throw Error('审核批次与本地目录不匹配 ' + item.id)
       item.data = record.data
     }
-    if (item.issue && command !== 'finish' && (values.write || values.send))
-      checkIssue(item, await github('/issues/' + item.issue.number))
+    if (
+      item.issue &&
+      command !== 'finish' &&
+      (values.write || values.send) &&
+      (await checkIssue(item, github)) === 'closed'
+    )
+      throw Error('申请已关闭，请重新核对 #' + item.issue.number)
   }
   if (command === 'prepare') return prepare(batch)
   if (command === 'pr') return submitPr(batch)
-  await verifyPublished(batch, request)
-  console.log('线上目录、详情、双线摘要和历史已通过验收')
+  await verifyPublished(batch, existing, request)
+  console.log('完整目录和双线目标集合一致，本批详情、最新观测及历史已通过验收')
   if (!values.send) {
     for (const item of batch)
-      if (item.issue) console.log('回复草稿 #' + item.issue.number + '\n' + reply(item))
+      if (item.issue && (await checkIssue(item, github)) === 'pending')
+        console.log('回复草稿 #' + item.issue.number + '\n' + reply(item))
     console.log('仅预览，未发送或关闭申请。')
     return
   }
   if (!batch.some((item) => item.issue)) return
-  const { login } = z.object({ login: z.string() }).parse(await github('/user'))
-  for (const item of batch) await finishIssue(item, login, github)
+  const { id } = z.object({ id: z.int().positive() }).parse(await github('/user'))
+  for (const item of batch) await finishIssue(item, id, github)
   console.log('关联申请已处理')
 }
 main().catch((error: unknown) => {

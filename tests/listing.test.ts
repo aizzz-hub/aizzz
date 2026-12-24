@@ -17,7 +17,7 @@ const item = {
   description: '公开接口',
   source: 'https://one.example.org/docs',
   reviewed: true,
-  approveHomepage: true,
+  approveHomepage: 'https://one.example.org/',
 }
 
 test('两版 Issue 都只能生成未审核草稿，草稿不复制外部宣传词或授权字段', () => {
@@ -30,7 +30,7 @@ test('两版 Issue 都只能生成未审核草稿，草稿不复制外部宣传�
     assert.equal(draft.source, item.source)
     assert.equal(draft.description, '')
     assert.equal(draft.reviewed, false)
-    assert.equal(draft.approveHomepage, false)
+    assert.equal(draft.approveHomepage, '')
     assert.equal(draft.issue.number, 8)
     assert.equal(JSON.stringify(draft).includes('/api'), false)
     assert.notEqual(
@@ -61,7 +61,13 @@ test('手动输入和 Issue 官网规则一致，规范化主机名及默认端�
 
 test('Issue 与自主发现合批，只生成审核过的官网，日志不暴露内部信息', () => {
   const draft = draftFromIssue(8, original)
-  const other = { ...item, id: 'second', name: '另一个', homepage: 'https://two.example.org/' }
+  const other = {
+    ...item,
+    id: 'second',
+    name: '另一个',
+    homepage: 'https://two.example.org/',
+    approveHomepage: 'https://two.example.org/',
+  }
   const batch = reviewBatch([{ ...item, issue: draft.issue }, other], [], date)
   assert.equal(batch.length, 2)
   assert.deepEqual(batch[0]?.data.monitor, { homepage: item.homepage })
@@ -111,6 +117,7 @@ test('拒绝未审核、跨目录写入、夹带检测地址、隐私参数、�
             id: 'second',
             name: '另一个',
             homepage: 'https://two.example.org/',
+            approveHomepage: 'https://two.example.org/',
             ...change,
           },
         ],
@@ -126,4 +133,39 @@ test('拒绝未审核、跨目录写入、夹带检测地址、隐私参数、�
     'https://127.0.0.1/',
   ])
     assert.throws(() => draftFromUrl(link))
+})
+
+test('主动发现需要单独填写批准的根地址，换站或旧布尔确认不能沿用', () => {
+  assert.throws(() => reviewBatch([{ ...item, homepage: 'https://two.example.org/' }], [], date))
+  assert.throws(() => reviewBatch([{ ...item, approveHomepage: true }], [], date))
+  assert.equal(draftFromUrl(item.homepage).approveHomepage, '')
+})
+
+test('导入保留合法括号，截断、含参数或锚点的公开依据均须手动核对', () => {
+  const link = 'https://one.example.org/docs/getting_started_(part1)'
+  const extract = (text: string) =>
+    draftFromIssue(8, { ...original, body: '官网网址 — ' + item.homepage + '\n' + text }).source
+  for (const format of [
+    link,
+    '[官方文档](' + link + ')',
+    '<' + link + '>',
+    '[https://other.example.org/](' + link + ')',
+  ]) {
+    assert.equal(extract('公开依据 — ' + format), link)
+    assert.equal(extract('## 公开依据\n- ' + format + ' ：文档'), link)
+  }
+  for (const raw of [
+    link + '?token=secret',
+    link + '#part1',
+    link.slice(0, -1),
+    '[文档](' + link,
+    link + ' extra',
+    'https://u:p@one.example.org/docs',
+  ]) {
+    assert.equal(extract('公开依据 — ' + raw), '')
+  }
+  assert.equal(
+    extract('## 公开依据\n- ' + link + '?secret=1\n- https://other.example.org/docs'),
+    '',
+  )
 })
