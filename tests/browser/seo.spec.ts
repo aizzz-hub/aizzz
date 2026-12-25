@@ -38,6 +38,7 @@ test('无脚本时可发现公开资料、核对日期、观测入口及状态�
     })
     await expect(page.locator('.facts')).toContainText(item.verified)
     if (directory.observations.primary) {
+      await expect(page.locator('.platform-info')).toContainText('仅检测官网首页')
       await expect(page.locator('.platform-info .status').first()).toHaveText('状态未加载')
       await expect(page.locator('.platform-info')).not.toContainText('暂未检测')
       await expect(page.getByText('主线路数据')).toHaveAttribute(

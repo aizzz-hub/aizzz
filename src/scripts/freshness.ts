@@ -24,8 +24,14 @@ export async function fetchJSON(url: string) {
 export function setBadge(badge: HTMLElement, item: Reading) {
   const expires = item.last.at + expireAfter
   const state: State = Date.now() >= expires ? 'stale' : item.state
-  badge.textContent =
-    state === 'available' && badge.closest('[data-kind="api"]') ? '入口可达' : labels[state]
+  let label: string = labels[state]
+  if (item.kind === 'api' && state === 'available') label = '入口可达'
+  if (
+    item.kind === 'homepage' &&
+    ['restricted', 'redirect', 'observing', 'temporary', 'persistent'].includes(state)
+  )
+    label = '官网' + label
+  badge.textContent = label
   badge.dataset.state = state
   if (state !== 'stale') badge.dataset.expires = String(expires)
   badge.title =

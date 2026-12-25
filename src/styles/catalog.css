@@ -422,12 +422,14 @@ body:has(dialog[open]) {
   max-width: 100%;
   height: 100dvh;
   max-height: 100dvh;
-  padding: 24px 30px;
+  padding: 16px 24px;
   color: var(--ink);
   background: var(--surface);
   overscroll-behavior: contain;
 }
 #quick[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
   animation: reveal 0.16s ease-out;
 }
 #quick::backdrop {
@@ -443,8 +445,8 @@ body:has(dialog[open]) {
 .stepper {
   font-size: 13px;
   color: var(--muted);
-  padding-bottom: 19px;
-  margin-bottom: 24px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
   border-bottom: 1px solid var(--line);
 }
 .stepper form {
@@ -455,6 +457,45 @@ body:has(dialog[open]) {
 }
 #counter {
   font-variant-numeric: tabular-nums;
+}
+#quick-body,
+#quick .platform-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+#quick .platform-info > * {
+  align-content: center;
+}
+#quick .platform-info > p:not(.notice) {
+  margin: 9px 0;
+  line-height: 1.6;
+}
+#quick .resource-links {
+  margin-top: 12px;
+}
+#quick .platform-info section {
+  margin-top: 0;
+  padding: 12px 0;
+}
+#quick .platform-info h2 {
+  margin: 0;
+  font-size: 15px;
+}
+#quick .platform-info section p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#quick .latest {
+  color: var(--muted);
+}
+#quick .info-end {
+  margin-top: 0;
+  padding-top: 12px;
+  flex-wrap: wrap;
+}
+#quick .facts {
+  margin: 3px 0 14px;
 }
 @media (max-width: 1110px) {
   #cards {
@@ -602,7 +643,7 @@ body:has(dialog[open]) {
     max-height: 90dvh;
     height: auto;
     border-radius: 19px 19px 0 0;
-    padding: 19px;
+    padding: 14px 16px;
   }
 }
 @media (max-width: 630px) {

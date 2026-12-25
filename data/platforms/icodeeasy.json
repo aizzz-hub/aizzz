@@ -1,0 +1,15 @@
+{
+  "name": "I Code Easy",
+  "description": "提供文本、图像、音频和视频模型的 API 接入，附 Claude Code、Codex 和 Gemini CLI 配置指南。",
+  "tags": ["ICE", "AI 编程", "多模态"],
+  "homepage": "https://icodeeasy.ai/",
+  "resources": [
+    { "label": "开发文档", "url": "https://icodeeasy.ai/docs/" },
+    { "label": "模型广场", "url": "https://icodeeasy.ai/models/" },
+    { "label": "价格表", "url": "https://icodeeasy.ai/pricing/" }
+  ],
+  "source": "https://icodeeasy.ai/docs/",
+  "listed": "2026-12-25",
+  "verified": "2026-12-25",
+  "monitor": { "homepage": "https://icodeeasy.ai/" }
+}

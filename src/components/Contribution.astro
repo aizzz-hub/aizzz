@@ -2,6 +2,7 @@
 import { ArrowRight, ExternalLink } from '@lucide/astro'
 import { z } from 'astro/zod'
 import Guide from '../layouts/Guide.astro'
+import ListingScope from './ListingScope.astro'
 import { catalog } from '../lib/catalog'
 import { repository } from '../lib/site'
 interface Props {
@@ -32,12 +33,12 @@ const entries = correction ? await catalog() : []
     </p>
   ) : (
     <>
+      <ListingScope />
       <p>
-        请提供无需登录就能核对平台名称、官网地址和 API
-        服务内容的官方链接。官网只有登录页时，可以附上公开文档或公告。我们会核对资料、访问规则和重复域名。
+        请提供无需登录就能核对平台名称、官网和模型接入方式的官方链接。官网只有登录页时，可以提供公开文档或公告。
       </p>
       <section id="monitor-note">
-        <h2>收录与检测说明（第 2 版）</h2>
+        <h2>收录与检测说明</h2>
         <p>
           AIZZZ 提供免费收录服务。平台收录后，北京直连和 Cloudflare 两条线路每 4
           小时各匿名访问一次官网首页，公开展示官网可达性、检测时间及近 30 天历史记录。
@@ -142,16 +143,20 @@ const entries = correction ? await catalog() : []
   <div id="draft" hidden>
     <h2 tabindex="-1">已生成草稿，尚未提交</h2>
     <textarea readonly rows="8" aria-label="草稿内容"></textarea>
-    <p>
-      请检查并复制内容。
+    {issueUrl && <p>检查并复制正文，打开 GitHub 模板后补充标题、替换正文，确认发布后才算提交。</p>}
+    <div class="manual">
+      <button type="button" class="primary" id="copy">
+        复制正文
+      </button>
       {issueUrl ? (
         <a href={issueUrl} target="_blank" rel="noopener noreferrer">
-          在 GitHub 发布 Issue <ExternalLink size={15} aria-hidden="true" />
+          打开 GitHub 模板 <ExternalLink size={15} aria-hidden="true" />
         </a>
       ) : (
         <a href="/about/#github">查看协作说明</a>
       )}
-    </p>
+    </div>
+    <p role="status"></p>
   </div>
 </Guide>
 <script>
@@ -165,6 +170,18 @@ const entries = correction ? await catalog() : []
   const health = form.querySelector<HTMLInputElement>('#health')
   const consent = form.querySelector<HTMLInputElement>('#consent')
   const output = document.querySelector<HTMLElement>('#draft')!
+  const draft = output.querySelector('textarea')!
+  const copyStatus = output.querySelector('[role=status]')!
+  output.querySelector('#copy')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(draft.value)
+      copyStatus.textContent = '正文已复制。'
+    } catch {
+      draft.focus()
+      draft.select()
+      copyStatus.textContent = '已选中正文，请手动复制。'
+    }
+  })
   if (role && future && health && consent) {
     const resetScope = () => {
       future.disabled = future.hidden = role.value === 'reader'
@@ -251,7 +268,8 @@ const entries = correction ? await catalog() : []
     for (const paragraph of document.querySelectorAll('#monitor-note > *')) {
       lines.push(paragraph.textContent.trim())
     }
-    output.querySelector('textarea')!.value = lines.join('\n\n')
+    draft.value = lines.join('\n\n')
+    copyStatus.textContent = ''
     output.hidden = false
     output.querySelector('h2')!.focus()
   })
@@ -326,5 +344,16 @@ const entries = correction ? await catalog() : []
   }
   #draft textarea {
     margin-bottom: 12px;
+  }
+  #draft p {
+    font-size: 14px;
+  }
+  .manual {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 14px;
   }
 </style>

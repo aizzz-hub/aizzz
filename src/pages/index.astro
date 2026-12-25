@@ -55,8 +55,8 @@ const recent = active.filter(({ data }) => isRecent(data.listed, today)).length
       <a href="/rules/#monitor">
         <Clock3 size={14} />
         <span id="coverage" hidden title="近 12 小时内有检测结果的官网，含受限与跳转">
-          已测 <b id="checked-count">0</b>
-          <span class="unit"> 家</span>，可达 <b id="available-count">0</b>
+          已测官网 <b id="checked-count">0</b>
+          <span class="unit"> 家</span>，官网可达 <b id="available-count">0</b>
           <span class="unit"> 家</span>
         </span>
         <span id="no-coverage">{monitorUrl ? '检测状态需启用 JavaScript' : '暂无检测数据'}</span>
@@ -109,7 +109,7 @@ const recent = active.filter(({ data }) => isRecent(data.listed, today)).length
           <div class="status-filters js" hidden role="group" aria-label="官网访问状态">
             {(
               [
-                ['any', '全部状态'],
+                ['any', '全部官网状态'],
                 ['ok', '可达'],
                 ['restricted', '受限或跳转'],
                 ['failure', '异常'],
@@ -202,7 +202,7 @@ const recent = active.filter(({ data }) => isRecent(data.listed, today)).length
     <thead>
       <tr>
         <th>名称 / 域名</th>
-        <th hidden={!showStatus}>状态</th>
+        <th hidden={!showStatus}>官网状态</th>
         <th>服务标签</th>
         <th>首次收录</th>
         <th>操作</th>
@@ -254,7 +254,7 @@ const recent = active.filter(({ data }) => isRecent(data.listed, today)).length
     <div class="footnote flex">
       <span>
         {monitorUrl
-          ? '“已测”包括访问受限、跳转待核、待复测和异常的官网。暂未检测或数据已过期的官网不计入。'
+          ? '“已测官网”包括访问受限、跳转待核、待复测和异常的官网。暂未检测或数据已过期的官网不计入。'
           : '暂无检测记录，暂时无法判断官网能否访问。'}
       </span>
       <a class="action-link" href="/rules/#monitor">
