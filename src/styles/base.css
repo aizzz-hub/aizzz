@@ -485,6 +485,9 @@ a[target='_blank']:hover svg:last-child {
   display: flex;
   gap: 6px;
 }
+.facts dt {
+  font-weight: 600;
+}
 .facts dd {
   color: color-mix(in srgb, var(--ink) 45%, var(--muted));
   font-weight: 500;
