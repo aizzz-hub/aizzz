@@ -428,6 +428,8 @@ body:has(dialog[open]) {
   overscroll-behavior: contain;
 }
 #quick[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
   animation: reveal 0.16s ease-out;
 }
 #quick::backdrop {
@@ -456,6 +458,14 @@ body:has(dialog[open]) {
 #counter {
   font-variant-numeric: tabular-nums;
 }
+#quick-body,
+#quick .platform-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+#quick .platform-info > * {
+  align-content: center;
+}
 #quick .platform-info > p:not(.notice) {
   margin: 9px 0;
   line-height: 1.6;
@@ -463,17 +473,16 @@ body:has(dialog[open]) {
 #quick .resource-links {
   margin-top: 12px;
 }
-#quick .platform-info section,
-#quick .info-end {
-  margin-top: 12px;
-  padding-top: 12px;
+#quick .platform-info section {
+  margin-top: 0;
+  padding: 12px 0;
 }
 #quick .platform-info h2 {
   margin: 0;
   font-size: 15px;
 }
 #quick .platform-info section p {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -481,10 +490,12 @@ body:has(dialog[open]) {
   color: var(--muted);
 }
 #quick .info-end {
+  margin-top: 0;
+  padding-top: 12px;
   flex-wrap: wrap;
 }
 #quick .facts {
-  margin-top: 14px;
+  margin: 3px 0 14px;
 }
 @media (max-width: 1110px) {
   #cards {

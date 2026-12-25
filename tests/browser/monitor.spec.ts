@@ -176,6 +176,13 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(page.locator('dialog .facts')).toContainText('来源核对')
     await expect(page.locator('dialog .facts')).toContainText('首次收录')
     await expect(page.locator('dialog .facts')).toBeInViewport()
+    const drawer = page.getByRole('dialog')
+    const footerGap = await drawer.evaluate((el) => {
+      const actions = el.querySelector('.info-end a')!
+      return el.getBoundingClientRect().bottom - actions.getBoundingClientRect().bottom
+    })
+    expect(footerGap).toBeGreaterThanOrEqual(0)
+    expect(footerGap).toBeLessThan(48)
     await expect(page.locator('dialog a.visit')).toHaveAttribute(
       'href',
       'https://limit.example.org/',
