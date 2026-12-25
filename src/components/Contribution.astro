@@ -2,6 +2,7 @@
 import { ArrowRight, ExternalLink } from '@lucide/astro'
 import { z } from 'astro/zod'
 import Guide from '../layouts/Guide.astro'
+import ListingScope from './ListingScope.astro'
 import { catalog } from '../lib/catalog'
 import { repository } from '../lib/site'
 interface Props {
@@ -32,9 +33,9 @@ const entries = correction ? await catalog() : []
     </p>
   ) : (
     <>
+      <ListingScope />
       <p>
-        请提供无需登录就能核对平台名称、官网地址和 API
-        服务内容的官方链接。官网只有登录页时，可以附上公开文档或公告。我们会核对资料、访问规则和重复域名。
+        请提供无需登录就能核对平台名称、官网和模型接入方式的官方链接。官网只有登录页时，可以提供公开文档或公告。
       </p>
       <section id="monitor-note">
         <h2>收录与检测说明（第 2 版）</h2>

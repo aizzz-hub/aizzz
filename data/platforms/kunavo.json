@@ -1,0 +1,15 @@
+{
+  "name": "Kunavo",
+  "description": "通过兼容 OpenAI 的接口接入 Claude、GPT 等模型，可按密钥查询每日用量和费用。",
+  "tags": ["OpenAI 兼容", "多模型聚合"],
+  "homepage": "https://kunavo.com/",
+  "resources": [
+    { "label": "快速开始", "url": "https://kunavo.com/zh/docs/quickstart" },
+    { "label": "模型定价", "url": "https://kunavo.com/zh/pricing" },
+    { "label": "服务状态", "url": "https://kunavo.com/zh/status" }
+  ],
+  "source": "https://kunavo.com/zh",
+  "listed": "2026-12-25",
+  "verified": "2026-12-25",
+  "monitor": { "homepage": "https://kunavo.com/" }
+}

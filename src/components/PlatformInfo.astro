@@ -74,6 +74,13 @@ const { id, data: p } = entry
   </div>
   {!p.archive && (
     <>
+      {monitorUrl && p.monitor && (
+        <p class="caption">
+          {p.monitor.api
+            ? '检测官网首页和指定的公开 API 入口，不验证模型调用。'
+            : '仅检测官网首页。未启用 API 健康检查，不调用模型。'}
+        </p>
+      )}
       <section data-placeholder>
         <h2>{comparisonUrl && p.monitor ? '官网访问记录 · 主节点' : '官网访问记录'}</h2>
         {monitorUrl && p.monitor ? (

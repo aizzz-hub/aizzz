@@ -57,8 +57,7 @@ function renderDays(section: HTMLElement, samples: Observation[]) {
   section.querySelector('[data-stats]')!.textContent =
     '选择日期查看记录。' +
     (empty ? '近 30 天有 ' + empty + ' 天缺测。' : '') +
-    (skipped ? skipped + ' 次受限或跳转未计入。' : '') +
-    (section.dataset.kind === 'api' ? '仅检测公开入口，不验证模型调用。' : '')
+    (skipped ? skipped + ' 次受限或跳转未计入。' : '')
   section.querySelector<HTMLElement>('.history')!.hidden = false
 }
 
@@ -152,7 +151,7 @@ function renderReading(section: HTMLElement, feed: Feed, item: Reading) {
   const warning = section.querySelector<HTMLElement>('[data-warning]')!
   warning.textContent =
     item.last.result === 'missing'
-      ? '本轮未取得结果，无法判断官网是否可达。'
+      ? '本轮未取得结果，无法判断该地址是否可达。'
       : item.last.result === 'restricted'
         ? '检测节点访问受限，你的网络可能仍可访问。'
         : item.last.result === 'redirect'

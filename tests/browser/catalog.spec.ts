@@ -127,6 +127,16 @@ test('直接打开的目录无需脚本即可访问官网与详情', async ({ br
   }
 })
 
+test('申请入口和公开规则说明多模态平台与纯媒体服务的区别', async ({ page }) => {
+  await page.goto('/submit/')
+  await expect(page.getByText(/通用语言模型 API/)).toBeVisible()
+  await expect(page.getByText(/仅提供.*媒体/)).toBeVisible()
+  await page.getByRole('link', { name: '查看收录标准' }).click()
+  await expect(page.locator('#listing')).toContainText('同时提供')
+  await expect(page.locator('#listing')).toContainText('3D')
+  await expect(page.locator('#listing')).toContainText('没有独立模型 API')
+})
+
 test('用户输入只用于本地草稿，公开链接拒绝带凭据的地址', async ({ page }) => {
   await page.goto('/submit/')
   await expect(page.getByRole('link', { name: '查看检测规则' })).toHaveAttribute(
@@ -150,6 +160,8 @@ test('用户输入只用于本地草稿，公开链接拒绝带凭据的地址',
   expect(draft).toContain('已阅读并接受上述检测规则')
   expect(draft).toContain('申请调整或停止检测')
   const template = readFileSync('.github/ISSUE_TEMPLATE/listing.md', 'utf8')
+  expect(template).toMatch(/^labels: .*申请收录/m)
+  expect(template).toContain('通用语言模型 API')
   const noticeStart = draft.indexOf('收录与检测说明')
   expect(noticeStart).toBeGreaterThanOrEqual(0)
   const notice = draft.slice(noticeStart)
