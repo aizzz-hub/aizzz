@@ -22,18 +22,23 @@ const api = kind === 'api'
     <Status state="unknown" />
   </div>
   {api && <p class="endpoint">{url}</p>}
-  <dl class="observed">
-    <div>
-      <dt>最近检测</dt>
-      <dd data-time></dd>
+  {quick ? (
+    <p class="latest"></p>
+  ) : (
+    <div class="reading-meta">
+      <dl class="observed">
+        <div>
+          <dt>最近检测</dt>
+          <dd data-time></dd>
+        </div>
+        <div data-last-reachable>
+          <dt>最近可达</dt>
+          <dd data-success></dd>
+        </div>
+      </dl>
+      <span class="caption" data-source></span>
     </div>
-    <div>
-      <dt>最近可达</dt>
-      <dd data-success></dd>
-    </div>
-  </dl>
-  <p class="caption" data-source></p>
-  {quick && <p class="latest"></p>}
+  )}
   <p data-warning hidden></p>
   {!quick && (
     <>
@@ -79,21 +84,31 @@ const api = kind === 'api'
   .endpoint {
     overflow-wrap: anywhere;
   }
+  .reading-meta {
+    margin-top: 6px;
+  }
+  .reading-meta,
   .observed {
-    margin: 16px 0 8px;
-    display: grid;
-    gap: 10px;
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .observed {
+    margin: 0;
     font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+  .observed div {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
   }
   .observed dt,
   .caption,
   .ends {
     color: var(--muted);
     font-size: 12px;
-  }
-  .observed dd {
-    font-weight: 600;
   }
   .latest {
     font-size: 13px;

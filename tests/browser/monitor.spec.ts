@@ -171,6 +171,11 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(page.getByRole('dialog')).toContainText('未启用 API 健康检查')
     await expect(page.locator('dialog [data-comparison]')).toContainText('HTTP 200')
     await expect(page.locator('dialog [data-comparison]')).toContainText('对照网络')
+    await expect(page.locator('dialog [data-comparison] .latest')).toBeInViewport()
+    await expect(page.locator('dialog [data-comparison] .latest')).toContainText('北京时间')
+    await expect(page.locator('dialog .facts')).toContainText('来源核对')
+    await expect(page.locator('dialog .facts')).toContainText('首次收录')
+    await expect(page.locator('dialog .facts')).toBeInViewport()
     await expect(page.locator('dialog a.visit')).toHaveAttribute(
       'href',
       'https://limit.example.org/',
@@ -206,8 +211,18 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(page.locator('.platform-info')).toContainText('不验证模型调用')
     const comparison = page.locator('[data-comparison]')
     await expect(comparison.locator('.status')).toHaveText('官网访问受限')
+    const facts = page.locator('main .facts')
+    await expect(facts).toContainText('首次收录')
+    await expect(facts).toContainText('来源核对')
+    expect(await facts.evaluate((el) => el.clientHeight)).toBeLessThan(32)
+    expect(await facts.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(
+      await comparison.evaluate((el) => el.getBoundingClientRect().bottom),
+    )
     await expect(comparison.locator('.day-info:visible')).toContainText('HTTP 403')
     await expect(page.locator('.observations').first().locator('.status')).toHaveText('官网可达')
+    await expect(page.locator('.observations').first().getByText('最近可达')).toBeHidden()
+    await expect(comparison.getByText('最近可达')).toBeVisible()
+    await expect(comparison.locator('[data-success]')).toHaveText('记录内暂无')
     await expect(page.locator('.observations').last().locator('.status')).toHaveText('访问受限')
     const days = page.locator('.observations').first().getByRole('radio')
     await expect(days).toHaveCount(30)
@@ -225,6 +240,8 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(page.locator('.platform-info')).toContainText('仅检测官网首页')
     await expect(page.locator('.platform-info')).toContainText('不调用模型')
     await expect(comparison.locator('.status')).toHaveText('本轮缺测')
+    await expect(comparison.getByText('最近尝试')).toBeVisible()
+    await expect(comparison.locator('[data-success]')).toHaveText(/20:30$/)
     await expect(comparison.locator('[data-ratio]')).toHaveText('1 / 1 次可达')
     await expect(comparison.locator('.day-info:visible')).toContainText('1 次缺测')
     await expect(comparison.locator('.day-info:visible')).not.toContainText('无响应')

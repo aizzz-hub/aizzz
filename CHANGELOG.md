@@ -7,6 +7,8 @@
 - 新增 [I Code Easy](https://aizzz.dev/platform/icodeeasy/) 和 [Kunavo](https://aizzz.dev/platform/kunavo/)。
 - 明确收录范围。提供通用语言模型 API 的第三方平台可兼有多模态能力，纯媒体 API 和没有独立模型 API 的应用暂不收录。
 - 首页统计、筛选和异常提示标明官网检测范围。速览与详情区分官网可达性、API 健康检查和实际模型调用。目前只检测官网首页。
+- 速览和详情优先显示常用入口与线路状态，首次收录和来源核对日期移至底部。
+- 收录和纠错草稿可一键复制正文，仍需在 GitHub 确认发布。
 - 收录模板增加申请标签，补充审核、上线及关单说明，方便在 GitHub 查看申请进度。
 
 ## [v1.0.2](https://github.com/aizzz-hub/aizzz/tree/v1.0.2) · 2026-12-24

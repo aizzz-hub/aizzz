@@ -466,23 +466,27 @@ a[target='_blank']:hover svg:last-child {
   margin: 15px 0;
   line-height: 1.8;
 }
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 20px 0;
-  margin: 20px 0;
-  border-block: 1px solid var(--line);
-}
-.facts dt {
+.platform-info .scope {
   color: var(--muted);
   font-size: 13px;
-  margin-bottom: 4px;
+  line-height: 1.6;
+  margin: 10px 0 0;
 }
-.facts dd {
-  font-weight: 600;
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+.facts div {
+  display: flex;
+  gap: 6px;
+}
 .resource-links {
+  margin-top: 15px;
   display: flex;
   align-items: center;
   gap: 10px;

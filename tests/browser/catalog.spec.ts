@@ -84,6 +84,15 @@ test('卡片主体打开速览并保持地址，详情链接进入独立页', as
   await page.getByRole('button', { name: '生成草稿' }).click()
   await expect(page.getByLabel('草稿内容')).toHaveValue(/更新官网地址/)
   await expect(page.getByLabel('草稿内容')).not.toHaveValue(/收录与检测说明/)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined })
+  })
+  await page.getByRole('button', { name: '复制正文' }).click()
+  await expect(page.locator('#draft [role=status]')).toContainText('请手动复制')
+  const selected = await page
+    .locator('#draft textarea')
+    .evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd))
+  expect(selected).toBe(await page.getByLabel('草稿内容').inputValue())
 })
 test('主题可切换，窄屏布局不横向滚动', async ({ page }) => {
   await page.goto('/')
@@ -167,6 +176,19 @@ test('用户输入只用于本地草稿，公开链接拒绝带凭据的地址',
   const notice = draft.slice(noticeStart)
   expect(template.replaceAll('\r\n', '\n')).toContain(`## ${notice}\n\n[查看检测规则]`)
   await expect(page).toHaveURL(initial)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: (value: string) => {
+          document.body.dataset.copied = value
+        },
+      },
+    })
+  })
+  await page.getByRole('button', { name: '复制正文' }).click()
+  await expect(page.locator('#draft [role=status]')).toHaveText('正文已复制。')
+  expect(await page.locator('body').getAttribute('data-copied')).toBe(draft)
+  await expect(page).toHaveURL(initial)
   const link = page.locator('#draft a')
   const repo = await page.locator('header a.git').getAttribute('href')
   if (repo?.startsWith('https://github.com/')) {
@@ -176,6 +198,8 @@ test('用户输入只用于本地草稿，公开链接拒绝带凭据的地址',
   }
   await homepage.fill('https://new.example.org/')
   await expect(page.getByLabel('草稿内容')).not.toBeVisible()
+  await page.getByRole('button', { name: '生成草稿' }).click()
+  await expect(page.locator('#draft [role=status]')).toBeEmpty()
 })
 
 test('运营者可以单独说明未来健康检查范围，推荐人不代为授权', async ({ page }) => {

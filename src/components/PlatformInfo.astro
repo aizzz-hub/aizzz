@@ -26,16 +26,6 @@ const { id, data: p } = entry
       <span>{tag}</span>
     ))}
   </div>
-  <dl class="facts">
-    <div>
-      <dt>首次收录</dt>
-      <dd>{p.listed}</dd>
-    </div>
-    <div>
-      <dt>来源核对</dt>
-      <dd>{p.verified}</dd>
-    </div>
-  </dl>
   {p.archive && (
     <p class="notice">
       已归档 · {p.archive.date} · {p.archive.reason}
@@ -75,7 +65,7 @@ const { id, data: p } = entry
   {!p.archive && (
     <>
       {monitorUrl && p.monitor && (
-        <p class="caption">
+        <p class="scope">
           {p.monitor.api
             ? '检测官网首页和指定的公开 API 入口，不验证模型调用。'
             : '仅检测官网首页。未启用 API 健康检查，不调用模型。'}
@@ -106,12 +96,14 @@ const { id, data: p } = entry
         </>
       )}
       {monitorUrl && p.monitor?.api && <History kind="api" url={p.monitor.api} quick={quick} />}
-      <section>
-        <a class="action-link" href="/rules/#monitor">
-          <DirectoryIcon name="rules" />
-          查看检测规则
-        </a>
-      </section>
+      {!quick && (
+        <section>
+          <a class="action-link" href="/rules/#monitor">
+            <DirectoryIcon name="rules" />
+            查看检测规则
+          </a>
+        </section>
+      )}
     </>
   )}
   {!quick && p.former.length > 0 && (
@@ -137,11 +129,26 @@ const { id, data: p } = entry
       )}
     </section>
   )}
+  <dl class="facts">
+    <div>
+      <dt>首次收录</dt>
+      <dd>{p.listed}</dd>
+    </div>
+    <div>
+      <dt>来源核对</dt>
+      <dd>{p.verified}</dd>
+    </div>
+  </dl>
   <div class="info-end flex">
     {quick && (
       <a class="action-link" href={'/platform/' + id + '/'}>
         查看完整详情
         <DirectoryIcon name="more" />
+      </a>
+    )}
+    {quick && !p.archive && (
+      <a class="action-link" href="/rules/#monitor">
+        检测规则
       </a>
     )}
     <a class="action-link" href={'/correct/?platform=' + id}>

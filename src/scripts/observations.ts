@@ -139,16 +139,14 @@ function renderReading(section: HTMLElement, feed: Feed, item: Reading) {
     section.querySelector('h2')!.textContent = '官网 · ' + feed.label
   }
   setBadge(section.querySelector<HTMLElement>('.status')!, item)
-  if (item.last.result === 'missing') section.querySelector('dt')!.textContent = '最近尝试'
-  section.querySelector('[data-time]')!.textContent = beijingTime(item.last.at)
-  section.querySelector('[data-success]')!.textContent = item.success
-    ? beijingTime(item.success)
-    : '记录内暂无'
-  section.querySelector('[data-source]')!.textContent =
-    comparisonUrl && item.kind === 'homepage'
-      ? (section.dataset.comparison ? '对照节点' : '主节点') + ' · 北京时间'
-      : feed.label + ' · 北京时间'
+  const latest = section.querySelector('.latest')
   const warning = section.querySelector<HTMLElement>('[data-warning]')!
+  const source =
+    comparisonUrl && item.kind === 'homepage'
+      ? section.dataset.comparison
+        ? '对照节点'
+        : '主节点'
+      : feed.label
   warning.textContent =
     item.last.result === 'missing'
       ? '本轮未取得结果，无法判断该地址是否可达。'
@@ -158,9 +156,23 @@ function renderReading(section: HTMLElement, feed: Feed, item: Reading) {
           ? '跳转目标尚未核实，登录或充值前请确认域名。'
           : ''
   warning.hidden = !warning.textContent
-  const latest = section.querySelector('.latest')
-  if (latest) latest.textContent = '最近一次 · ' + describe(item.last)
-  else void loadDays(section, feed, item)
+  if (latest) {
+    const result =
+      item.last.result === 'ok' && item.last.code ? 'HTTP ' + item.last.code : describe(item.last)
+    latest.textContent = [source, beijingTime(item.last.at) + ' 北京时间', result].join(' · ')
+    if (item.success && item.success !== item.last.at)
+      latest.textContent += ' · 最近可达 ' + beijingTime(item.success)
+    return
+  }
+  if (item.last.result === 'missing') section.querySelector('dt')!.textContent = '最近尝试'
+  section.querySelector('[data-time]')!.textContent = beijingTime(item.last.at)
+  section.querySelector<HTMLElement>('[data-last-reachable]')!.hidden =
+    item.success === item.last.at
+  section.querySelector('[data-success]')!.textContent = item.success
+    ? beijingTime(item.success)
+    : '记录内暂无'
+  section.querySelector('[data-source]')!.textContent = source + ' · 北京时间'
+  void loadDays(section, feed, item)
 }
 
 export async function loadDetail() {
