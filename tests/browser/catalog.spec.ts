@@ -174,6 +174,7 @@ test('用户输入只用于本地草稿，公开链接拒绝带凭据的地址',
   const noticeStart = draft.indexOf('收录与检测说明')
   expect(noticeStart).toBeGreaterThanOrEqual(0)
   const notice = draft.slice(noticeStart)
+  expect(notice.split('\n')[0]).toBe('收录与检测说明')
   expect(template.replaceAll('\r\n', '\n')).toContain(`## ${notice}\n\n[查看检测规则]`)
   await expect(page).toHaveURL(initial)
   await page.evaluate(() => {
