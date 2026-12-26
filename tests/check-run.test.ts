@@ -140,6 +140,49 @@ test('R2 上传拒绝旧管理令牌、缺失的密钥或无效的桶名', () =>
   )
 })
 
+test('R2 只重试同一对象，先完整上传历史再切换摘要，连续失败则保留原摘要', async (t) => {
+  const env = {
+    CLOUDFLARE_ACCOUNT_ID: '1'.repeat(32),
+    R2_BUCKET: 'test-bucket',
+    R2_ACCESS_KEY_ID: 'test-access',
+    R2_SECRET_ACCESS_KEY: 'example-secret',
+  }
+  const sent: { path: string; body: string }[] = []
+  const warn = t.mock.method(console, 'warn', () => {})
+  let fail = true
+  const put = r2Uploader(env, async (input) => {
+    const req = new Request(input)
+    sent.push({ path: new URL(req.url).pathname, body: await req.text() })
+    if (fail || sent.length === 1)
+      throw new TypeError('private', { cause: Object.assign(Error(), { code: 'ETIMEDOUT' }) })
+    return new Response()
+  })
+  await assert.rejects(publish(source, saved.series, [target], put), /ETIMEDOUT/)
+  assert.equal(sent.length, 2)
+  assert.deepEqual(sent[0], sent[1])
+  assert.match(sent[0]!.path, /history\//)
+  fail = false
+  sent.length = 0
+  await publish(source, saved.series, [target], put)
+  assert.equal(sent.length, 3)
+  assert.deepEqual(sent[0], sent[1])
+  assert.match(sent[2]!.path, /status.json$/)
+  assert.equal(parseFeed(JSON.parse(sent[2]!.body), source.node, now).batch, now)
+  assert.equal(warn.mock.callCount(), 2)
+  const http = t.mock.fn(async () => new Response(null, { status: 503 }))
+  await assert.rejects(r2Uploader(env, http)('some-key', '{}'), /HTTP 503/)
+  assert.equal(http.mock.callCount(), 1)
+  const deadline = new AbortController()
+  const timeout = t.mock.method(AbortSignal, 'timeout', () => deadline.signal)
+  const timedOut = t.mock.fn(async () => {
+    deadline.abort()
+    throw Object.assign(Error(), { code: 'ETIMEDOUT' })
+  })
+  await assert.rejects(r2Uploader(env, timedOut)('history', '{}'), /超时/)
+  assert.equal(timedOut.mock.callCount(), 1)
+  assert.deepEqual(timeout.mock.calls[0]!.arguments, [30000])
+})
+
 test('R2 用 S3 签名上传 JSON，接受空响应，拒绝重定向和权限错误', async () => {
   const env = {
     CLOUDFLARE_ACCOUNT_ID: '1'.repeat(32),
@@ -168,4 +211,15 @@ test('R2 用 S3 签名上传 JSON，接受空响应，拒绝重定向和权限�
   await put(key, body)
   const denied = r2Uploader(env, async () => new Response(null, { status: 403 }))
   await assert.rejects(denied(key, body), /上传失败 .* HTTP 403/)
+  const offline = r2Uploader(env, async () => {
+    throw new TypeError('secret', {
+      cause: new AggregateError(
+        ['ETIMEDOUT', 'ENETUNREACH'].map((code) => Object.assign(Error('private'), { code })),
+      ),
+    })
+  })
+  await assert.rejects(
+    offline(key, body),
+    /R2 上传失败 nodes\/test-1\/status.json .*ETIMEDOUT,ENETUNREACH/,
+  )
 })

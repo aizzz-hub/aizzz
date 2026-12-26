@@ -1,6 +1,7 @@
 import { z } from 'astro/zod'
 import { sampleSchema, type Target } from '../src/lib/history.ts'
 import { fingerprint } from './check-run.ts'
+import { connectionCodes } from './network-error.ts'
 import type { Observation } from '../src/lib/availability.ts'
 
 const workerResponse = z.object({ id: z.string(), url: z.string(), sample: sampleSchema })
@@ -8,15 +9,14 @@ const workerResponse = z.object({ id: z.string(), url: z.string(), sample: sampl
 function isTimeout(error: unknown): boolean {
   if (!(error instanceof Error)) return false
   if (error.name === 'TimeoutError') return true
+  const codes = connectionCodes(error)
+  if (codes.includes('ETIMEDOUT') || codes.includes('UND_ERR_CONNECT_TIMEOUT')) return true
   // Node fetch 的连接超时通常包在 TypeError.cause 中。
   const cause = error.cause ?? error
   return (
     cause instanceof Error &&
     'code' in cause &&
-    (cause.code === 'ETIMEDOUT' ||
-      cause.code === 'UND_ERR_CONNECT_TIMEOUT' ||
-      cause.code === 'UND_ERR_HEADERS_TIMEOUT' ||
-      cause.code === 'UND_ERR_BODY_TIMEOUT')
+    (cause.code === 'UND_ERR_HEADERS_TIMEOUT' || cause.code === 'UND_ERR_BODY_TIMEOUT')
   )
 }
 

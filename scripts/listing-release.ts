@@ -53,15 +53,28 @@ export async function verifyPublished(
       throw Error('详情页平台或官网不匹配 ' + item.id)
   }
   const approved = targets(records)
+  const differences: string[] = []
+  const summaries = []
   for (const url of [primary, comparison]) {
     const node = new URL(url).pathname.split('/')[2]!
     const feed = parseFeed(await read(url), node, now)
     const entries = new Map(feed.entries.map((row) => [row.id + '/' + row.kind, row]))
+    const unexpected = new Set(entries.keys())
+    const missing = []
     for (const target of approved) {
-      if (entries.get(target.id + '/' + target.kind)?.url !== target.url)
-        throw Error(node + ' 缺少已批准目标或地址不符 ' + target.id)
+      const key = target.id + '/' + target.kind
+      if (entries.get(key)?.url !== target.url) missing.push(target.id)
+      else unexpected.delete(key)
     }
-    if (entries.size !== approved.length) throw Error(node + ' 存在未批准的检测目标')
+    if (missing.length || unexpected.size) {
+      differences.push(
+        `${node} 批次 ${feed.batch} 缺少或地址不符 [${missing.join(', ')}]，多余或旧地址 [${[...unexpected].join(', ')}]`,
+      )
+    }
+    summaries.push({ url, feed, entries })
+  }
+  if (differences.length) throw Error(differences.join('\n'))
+  for (const { url, feed, entries } of summaries) {
     for (const { id, data } of batch) {
       const entry = entries.get(id + '/homepage')
       if (
@@ -70,7 +83,7 @@ export async function verifyPublished(
         ['missing', 'stale'].includes(stateAt(entry, now)) ||
         entry.last.at < Date.parse(data.listed + 'T00:00:00+08:00')
       )
-        throw Error(node + ' 尚无有效的新观测 ' + id)
+        throw Error(feed.node + ' 尚无有效的新观测 ' + id)
       parseDetail(await read(new URL(historyKey(feed.batch, entry), url).href), feed, entry)
     }
   }
