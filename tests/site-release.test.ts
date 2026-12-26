@@ -49,11 +49,13 @@ test('目录发布对照线上提交，允许合批和节点升级，拦截未�
   await rename(first, 'data/platforms/renamed.json')
   assert.throws(() => directoryChanges(next, commit()), /保留平台 ID/)
   git('checkout', '-q', '--detach', next)
+  // 用临时提交表示符号链接，不检出到工作区，避免不同系统对文件类型的处理差异。
   const link = git('hash-object', '-w', second)
   git('update-index', '--cacheinfo', '120000,' + link + ',' + first)
-  git('commit', '--no-gpg-sign', '-qm', 'link')
-  assert.throws(() => directoryChanges(next, git('rev-parse', 'HEAD')), /保留平台 ID/)
-  git('checkout', '-q', '--detach', next)
+  const linked = git('commit-tree', git('write-tree'), '-p', next, '-m', 'link')
+  git('restore', '--staged', '--', first)
+  assert.throws(() => directoryChanges(next, linked), /保留平台 ID/)
+  assert.equal(git('status', '--porcelain'), '')
   for (const file of [
     'astro.config.mjs',
     'package.json',
