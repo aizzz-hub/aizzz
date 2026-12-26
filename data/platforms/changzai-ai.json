@@ -1,0 +1,14 @@
+{
+  "name": "常在AI",
+  "description": "按模型分组创建 API 密钥，提供 Claude Code、Codex 等客户端的配置示例。",
+  "tags": ["OpenAI 兼容", "Anthropic", "AI 编程"],
+  "homepage": "https://cczz2.xyz/",
+  "resources": [
+    { "label": "接入指南", "url": "https://cczz2.xyz/user/guide.html" },
+    { "label": "密钥与模型分组", "url": "https://cczz2.xyz/blog/changzai-ai-key-groups-models/" }
+  ],
+  "source": "https://cczz2.xyz/user/guide.html",
+  "listed": "2026-12-26",
+  "verified": "2026-12-26",
+  "monitor": { "homepage": "https://cczz2.xyz/" }
+}

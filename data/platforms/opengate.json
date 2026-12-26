@@ -1,0 +1,15 @@
+{
+  "name": "OpenGate",
+  "description": "提供 OpenAI 兼容和 Anthropic 原生接口，文档列出 Claude Code、Codex 等工具的接入方法。",
+  "tags": ["OpenAI 兼容", "Anthropic", "AI 编程"],
+  "homepage": "https://opengate.stream/",
+  "resources": [
+    { "label": "接入文档", "url": "https://opengate.stream/docs.html" },
+    { "label": "模型目录", "url": "https://opengate.stream/models.html" },
+    { "label": "服务状态", "url": "https://opengate.stream/status.html" }
+  ],
+  "source": "https://opengate.stream/docs.html",
+  "listed": "2026-12-26",
+  "verified": "2026-12-26",
+  "monitor": { "homepage": "https://opengate.stream/" }
+}

@@ -2,12 +2,22 @@
   "name": "即刻AI",
   "description": "可通过模型广场浏览语言、图像和视频模型。",
   "tags": ["Magic666", "多模态"],
-  "homepage": "https://api.magic666.top/",
-  "resources": [{ "label": "模型广场", "url": "https://api.magic666.top/pricing" }],
-  "source": "https://api.magic666.top/pricing",
+  "homepage": "https://magic666.top/",
+  "former": [
+    {
+      "host": "api.magic666.top",
+      "date": "2026-12-26",
+      "reason": "官网入口改用主域名，旧入口的用途尚未确认。"
+    }
+  ],
+  "resources": [
+    { "label": "接入文档", "url": "https://docs.magic666.top/" },
+    { "label": "模型广场", "url": "https://magic666.top/pricing" }
+  ],
+  "source": "https://magic666.top/pricing",
   "listed": "2026-12-14",
-  "verified": "2026-12-16",
+  "verified": "2026-12-26",
   "monitor": {
-    "homepage": "https://api.magic666.top/"
+    "homepage": "https://magic666.top/"
   }
 }

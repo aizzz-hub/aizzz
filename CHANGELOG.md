@@ -2,6 +2,11 @@
 
 这里按软件版本和目录更新批次记录变化。各平台最近 30 天的观测记录可在[官网](https://aizzz.dev/)的详情页查看。
 
+## 目录更新 · 2026-12-26
+
+- 新增 [OpenGate](https://aizzz.dev/platform/opengate/)、[词元之河 TokenRiver](https://aizzz.dev/platform/tokenriver/) 和[常在AI](https://aizzz.dev/platform/changzai-ai/)。
+- [即刻AI](https://aizzz.dev/platform/magic666/)的官网和模型广场改用 `magic666.top`，仍可搜索原域名 `api.magic666.top` 找到详情。
+
 ## [v1.0.4](https://github.com/aizzz-hub/aizzz/tree/v1.0.4) · 2026-12-26
 
 - 维护者可从主分支手动演练或发布目录，日常收录和纠错无需升级软件版本。发布前比对线上提交，避免同时发布未上线的网站改动。

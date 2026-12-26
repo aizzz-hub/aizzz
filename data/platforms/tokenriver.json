@@ -1,0 +1,15 @@
+{
+  "name": "词元之河 TokenRiver",
+  "description": "可用 OpenAI SDK 接入 DeepSeek、Qwen、Kimi 等模型，支持按请求选择模型和管理团队额度。",
+  "tags": ["OpenAI 兼容", "多模型聚合", "智能路由"],
+  "homepage": "https://tokenriver.cn/",
+  "resources": [
+    { "label": "模型广场", "url": "https://tokenriver.cn/plaza/" },
+    { "label": "接入与计费", "url": "https://tokenriver.cn/faq/" },
+    { "label": "智能路由指南", "url": "https://tokenriver.cn/docs/smart-choose/" }
+  ],
+  "source": "https://tokenriver.cn/faq/",
+  "listed": "2026-12-26",
+  "verified": "2026-12-26",
+  "monitor": { "homepage": "https://tokenriver.cn/" }
+}
