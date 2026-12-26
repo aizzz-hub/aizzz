@@ -52,12 +52,12 @@ jobs:
               exit 0
             fi
           else
-            git show-ref --verify --quiet "$GITHUB_REF"
-            subject=$(git for-each-ref --format='%(subject)' "$GITHUB_REF")
-            if [[ "$subject" == "$GITHUB_REF_NAME [no-site]" ]]; then
+            site=$(node scripts/site-release.ts --tag)
+            if [[ "$site" == false ]]; then
               echo "::notice::Component release without site deployment"
               exit 0
             fi
+            test "$site" = true
           fi
           echo 'publish=true' >> "$GITHUB_OUTPUT"
       - run: npm ci

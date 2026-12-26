@@ -54,6 +54,7 @@ export async function verifyPublished(
   }
   const approved = targets(records)
   const differences: string[] = []
+  const summaries = []
   for (const url of [primary, comparison]) {
     const node = new URL(url).pathname.split('/')[2]!
     const feed = parseFeed(await read(url), node, now)
@@ -69,8 +70,11 @@ export async function verifyPublished(
       differences.push(
         `${node} 批次 ${feed.batch} 缺少或地址不符 [${missing.join(', ')}]，多余或旧地址 [${[...unexpected].join(', ')}]`,
       )
-      continue
     }
+    summaries.push({ url, feed, entries })
+  }
+  if (differences.length) throw Error(differences.join('\n'))
+  for (const { url, feed, entries } of summaries) {
     for (const { id, data } of batch) {
       const entry = entries.get(id + '/homepage')
       if (
@@ -79,11 +83,10 @@ export async function verifyPublished(
         ['missing', 'stale'].includes(stateAt(entry, now)) ||
         entry.last.at < Date.parse(data.listed + 'T00:00:00+08:00')
       )
-        throw Error(node + ' 尚无有效的新观测 ' + id)
+        throw Error(feed.node + ' 尚无有效的新观测 ' + id)
       parseDetail(await read(new URL(historyKey(feed.batch, entry), url).href), feed, entry)
     }
   }
-  if (differences.length) throw Error(differences.join('\n'))
 }
 
 export type Github = (

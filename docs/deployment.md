@@ -55,7 +55,7 @@ Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定
 2. 选用未使用过的标签名。例如，执行 `git tag -a v1.0.0 origin/main -m "v1.0.0"`，再执行 `git push origin refs/tags/v1.0.0`。每次只推送一个发布标签，无需创建 GitHub Release。
 3. 在 Actions 中打开该标签的运行。确认 `verify`、`deploy` 和实际上传步骤均成功，再对照 Cloudflare 当前版本的提交 SHA。若发布过程中 `main` 已前进，先审查新提交，再用新标签发布。保留旧标签。
 
-只改检测程序、明确无需部署主站时，可用附注标签，消息首行须严格为标签名加空格和 `[no-site]`，例如 `git tag -a v1.2.3 origin/main -m 'v1.2.3 [no-site]'`。推送前核对消息，拼写不同仍按主站发布。此模式保留验证，不上传主站，也不会自动更新[节点程序](monitoring.md#节点程序升级)或[检测 Worker](target-releases.md#只升级检测-worker)。
+发布使用附注标签。部署主站时消息首行须与标签名完全一致。只改检测程序、明确无需部署主站时，消息首行须为标签名加空格和 `[no-site]`，例如 `git tag -a v1.2.3 origin/main -m 'v1.2.3 [no-site]'`。此模式保留验证，不上传主站，也不会自动更新[节点程序](monitoring.md#节点程序升级)或[检测 Worker](target-releases.md#只升级检测-worker)。轻量标签或首行不符合上述格式时停止发布。
 
 ## 独立发布目录
 

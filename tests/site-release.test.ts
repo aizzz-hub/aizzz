@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { directoryChanges } from '../scripts/site-release.ts'
+import { directoryChanges, tagPublishesSite } from '../scripts/site-changes.ts'
 
 test('目录发布对照线上提交，允许合批和节点升级，拦截未发布代码、依赖和工作流', async (t) => {
   const original = process.cwd()
@@ -19,19 +19,12 @@ test('目录发布对照线上提交，允许合批和节点升级，拦截未�
   }
   function commit() {
     git('add', '.')
-    git(
-      '-c',
-      'user.name=Test',
-      '-c',
-      'user.email=test@example.org',
-      'commit',
-      '--no-gpg-sign',
-      '-qm',
-      'test',
-    )
+    git('commit', '--no-gpg-sign', '-qm', 'test')
     return git('rev-parse', 'HEAD')
   }
   git('init', '-q')
+  git('config', 'user.name', 'Test')
+  git('config', 'user.email', 'test@example.org')
   await mkdir('data/platforms', { recursive: true })
   await mkdir('scripts')
   await mkdir('.github/workflows', { recursive: true })
@@ -53,6 +46,14 @@ test('目录发布对照线上提交，允许合批和节点升级，拦截未�
   assert.deepEqual(directoryChanges(live, next), [first, second])
   assert.deepEqual(directoryChanges(batch, next), [second])
   assert.throws(() => directoryChanges(next, batch))
+  await rename(first, 'data/platforms/renamed.json')
+  assert.throws(() => directoryChanges(next, commit()), /保留平台 ID/)
+  git('checkout', '-q', '--detach', next)
+  const link = git('hash-object', '-w', second)
+  git('update-index', '--cacheinfo', '120000,' + link + ',' + first)
+  git('commit', '--no-gpg-sign', '-qm', 'link')
+  assert.throws(() => directoryChanges(next, git('rev-parse', 'HEAD')), /保留平台 ID/)
+  git('checkout', '-q', '--detach', next)
   for (const file of [
     'astro.config.mjs',
     'package.json',
@@ -65,4 +66,13 @@ test('目录发布对照线上提交，允许合批和节点升级，拦截未�
     assert.throws(() => directoryChanges(next, commit()), /请先发布软件版本/)
     git('checkout', '-q', '--detach', next)
   }
+  git('tag', '-a', 'v1.0.0', '-m', 'v1.0.0\n主站发布')
+  git('tag', '-a', 'v1.0.1', '-m', 'v1.0.1 [no-site]\n仅升级节点')
+  git('tag', 'v1.0.2')
+  git('tag', '-a', 'v1.0.4', '-m', 'v1.0.4 [no site]')
+  assert.equal(tagPublishesSite('refs/tags/v1.0.0'), true)
+  assert.equal(tagPublishesSite('refs/tags/v1.0.1'), false)
+  assert.throws(() => tagPublishesSite('refs/tags/v1.0.2'), /附注/)
+  assert.throws(() => tagPublishesSite('refs/tags/v1.0.3'), /附注/)
+  assert.throws(() => tagPublishesSite('refs/tags/v1.0.4'), /部署范围/)
 })

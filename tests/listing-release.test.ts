@@ -148,6 +148,12 @@ test('一次列出两条线路缺少和多出的目标，便于复核停测及�
     /cn-bj-01 .*one, two.*third\/homepage.*\ncf-01 .*one, two.*third\/homepage/,
   )
 })
+test('主线历史损坏时仍先报告对照线漏测的目标', async () => {
+  await assert.rejects(
+    verifyPublished([item], records, read({ broken: true, partialFeed: true }), at),
+    /cf-01 .*two/,
+  )
+})
 test('详情页沿用相同规范地址但仍指向旧官网时不能通过验收', async () => {
   await assert.rejects(verifyPublished([item], records, read({ outdatedDetail: true }), at))
 })
