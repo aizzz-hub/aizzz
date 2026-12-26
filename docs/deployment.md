@@ -20,18 +20,18 @@ Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定
 
 分支推送和 PR 只运行验证，包括向 `main` 合并 PR。开发新功能或修复问题时，从 `main` 创建功能分支或修复分支，通过 PR 审核后合并回 `main`。
 
-只有在 `aizzz-hub/aizzz` 中启用仓库变量 `DEPLOY_SITE=true`，并推送新建的、以小写 `v` 开头的标签时，工作流才生成发布产物。所有这类标签都指向生产环境，包括 `v1.0.0-beta.1`。移动或删除标签不会启动新部署。其他标签不会触发此工作流。
+在 `aizzz-hub/aizzz` 启用仓库变量 `DEPLOY_SITE=true` 后，主站共用一套构建和生产部署流程。新建并推送以小写 `v` 开头的标签默认发布软件及主站，**包括预发布标签**。移动或删除标签不会启动新部署。目录更新由维护者从受保护的 `main` 手动发起。合并资料、发布主站、批准检测目标和节点取得新样本各自核对。
 
 独立部署请先修改品牌、规范域名、Worker 名称和工作流仓库条件，遵守[品牌与许可约定](licensing.md)。
 
 1. 验证任务按锁文件安装依赖，执行 `npm run verify` 和 `npm run test:e2e`。发布时额外验证 GitHub 收录及纠错入口、两份摘要请求和数据离线时的官网入口。
 2. 通过后上传本次 `dist/`，保留一天。部署任务按产物 ID 下载，校验失败即停止。部署工具使用独立锁文件，不重建项目。
-3. 生产任务串行执行。Wrangler 先执行 `--dry-run`。上传前再次核对远端标签和 `main`。两者必须都指向本次验证的提交，否则不发布。发布命令记录提交 SHA，便于在 Cloudflare 查找对应版本。
+3. 生产任务共用 `production-site` 队列。Wrangler 先执行 `--dry-run`。上传前再次核对产物中的 `site-revision.txt` 和远端 `main`，按标签发布时还会核对远端标签。各项都须指向本次验证的提交。Cloudflare 部署消息也记录该提交 SHA。
 
 ## 首次配置
 
 1. 在 Cloudflare 准备独立的主站 Worker。配置中的名称为 `aizzz`。首次创建、域名绑定和证书设置由有权限的维护者单独处理，不交给日常流水线。不要给该 Worker 同时启用 Workers Builds 自动部署。仓库配置关闭 `workers.dev` 和版本预览地址，不声明路由。首次部署可以先上传静态文件，之后再单独绑定自定义域名。未绑定域名时，即使工作流成功，也不能通过正式网址访问站点。
-2. 在 Settings → Environments 创建 `production`，部署来源选 Selected branches and tags。添加类型为 **Tag** 的 `v*` 规则，移除所有 Branch 规则。GitHub 环境规则里的 `*` 不跨越斜杠，若使用 `v1/rc` 这样的标签，再添加相应的 Tag 规则 `v*/*`。详见 [GitHub 环境规则](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#deployment-branches-and-tags)。
+2. 在 Settings → Environments 创建 `production`，部署来源选 Selected branches and tags。添加 **Tag** 类型的 `v*`。启用目录发布时仅放行 **Branch** 类型的 `main`，先确认其分支保护与工作流审核。勿放行全部分支。详见 [GitHub 环境规则](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#deployment-branches-and-tags)。
 3. 为 `main` 设置合并前必须通过 `verify` 的保护规则。用标签规则集限制发布标签的创建、更新和删除，只允许受信任的发布者操作。标签指向的提交决定工作流内容，重点审核工作流、发布配置和锁文件的改动。
 4. 填好下表的两份公开摘要地址和两项环境机密。使用[仅限目标 Worker 的 Editor 权限](https://developers.cloudflare.com/workers/authorization/workers/)，无需 DNS、路由管理或 R2 写权限。只在部署步骤注入 Cloudflare 凭据，勿写入源码、公开变量、构建产物或日志。
 5. 先按下文在本地演练。确认发布目标和反馈入口后，再把 `DEPLOY_SITE` 设为 `true`。修改变量本身不会触发部署。
@@ -53,7 +53,16 @@ Astro 输出到 `dist/`。网站不需要服务端脚本、数据库、R2 绑定
 
 1. 确认 `main` 的验证已通过，核对要发布的提交。在本地执行 `git fetch origin main --tags`，用 `git log -1 origin/main` 确认版本。
 2. 选用未使用过的标签名。例如，执行 `git tag -a v1.0.0 origin/main -m "v1.0.0"`，再执行 `git push origin refs/tags/v1.0.0`。每次只推送一个发布标签，无需创建 GitHub Release。
-3. 在 Actions 中打开该标签的 Verify 运行。确认 `verify`、`deploy` 和实际上传步骤均成功，再对照 Cloudflare 当前版本的提交 SHA。若发布过程中 `main` 已前进，先审查新提交，再用新标签发布。保留旧标签。
+3. 在 Actions 中打开该标签的运行。确认 `verify`、`deploy` 和实际上传步骤均成功，再对照 Cloudflare 当前版本的提交 SHA。若发布过程中 `main` 已前进，先审查新提交，再用新标签发布。保留旧标签。
+
+只改检测程序、明确无需部署主站时，可用附注标签，消息首行须严格为标签名加空格和 `[no-site]`，例如 `git tag -a v1.2.3 origin/main -m 'v1.2.3 [no-site]'`。推送前核对消息，拼写不同仍按主站发布。此模式保留验证，不上传主站，也不会自动更新[节点程序](monitoring.md#节点程序升级)或[检测 Worker](target-releases.md#只升级检测-worker)。
+
+## 独立发布目录
+
+1. 首次使用前先按软件版本发布一次带有 `/site-revision.txt` 的主站。该文件记录实际部署的 Git 提交，随静态产物一起回滚。自行部署时同步修改 [基线检查](../scripts/site-release.ts)中的正式站点地址。
+2. 审核并合并平台 JSON 和目录变更记录。等待 `main` 校验通过，打开 Actions → **Verify and publish directory** → **Run workflow**，选择 `main`。默认仅演练，核对从线上提交至当前提交的目录差异，执行正式配置的构建和测试。勾选发布选项再运行即可上线。
+3. 允许合并多批资料。说明文档、测试、独立检测及维护脚本、仅修改版本号的包文件可与目录变更共存。涉及页面、依赖、工作流等变动时先走软件发版。基线未知、提交不在当前历史中或没有目录差异时不能发布。进入生产队列后会再查一次基线。
+4. 对照线上提交、`platforms.json`、详情和站点地图。需要纠错时提交修正 PR，再次发布目录。新增、迁址、撤回和停测还要[单独批准清单](target-releases.md)，核实两线已移除旧地址。
 
 ## 访问统计
 

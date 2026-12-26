@@ -1,33 +1,65 @@
-name: Verify
+name: Verify and publish directory
 on:
   push:
     branches: ['**']
     tags: ['v*', 'v*/**']
   pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: '将 main 已审核的目录改动发布到主站（不勾选仅演练）'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    if: github.event_name != 'push' || !github.event.deleted
+    if: >-
+      (github.event_name != 'push' || !github.event.deleted) &&
+      (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       RELEASE: >-
-        ${{ github.event_name == 'push' && github.event.created && github.ref_type == 'tag' &&
-            startsWith(github.ref, 'refs/tags/v') && github.repository == 'aizzz-hub/aizzz' && vars.DEPLOY_SITE == 'true' }}
+        ${{ github.repository == 'aizzz-hub/aizzz' && vars.DEPLOY_SITE == 'true' &&
+            (github.event_name == 'workflow_dispatch' ||
+            (github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v'))) }}
     outputs:
       site: ${{ steps.site.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ env.RELEASE == 'true' && '0' || '1' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: package-lock.json
+      - name: Select site deployment
+        if: env.RELEASE == 'true'
+        id: scope
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            node scripts/site-release.ts
+            if [[ "$PUBLISH" != true ]]; then
+              echo "::notice::Directory rehearsal only"
+              exit 0
+            fi
+          else
+            git show-ref --verify --quiet "$GITHUB_REF"
+            subject=$(git for-each-ref --format='%(subject)' "$GITHUB_REF")
+            if [[ "$subject" == "$GITHUB_REF_NAME [no-site]" ]]; then
+              echo "::notice::Component release without site deployment"
+              exit 0
+            fi
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Build and test the site
@@ -46,7 +78,7 @@ jobs:
           npm run test:e2e
       - name: Save the tested site
         id: site
-        if: env.RELEASE == 'true'
+        if: steps.scope.outputs.publish == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-${{ github.run_attempt }}
@@ -56,7 +88,10 @@ jobs:
 
   deploy:
     needs: verify
-    if: github.ref_type == 'tag' && needs.verify.outputs.site != ''
+    if: >-
+      needs.verify.outputs.site != '' && github.repository == 'aizzz-hub/aizzz' && vars.DEPLOY_SITE == 'true' &&
+      ((github.event_name == 'push' && github.event.created && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: production
@@ -69,7 +104,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: deploy/site
+          fetch-depth: 0
+          sparse-checkout: |
+            deploy/site
+            scripts
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -81,7 +119,7 @@ jobs:
           merge-multiple: true
           path: dist
           digest-mismatch: error
-      - name: Check the release tag and current main commit
+      - name: Check production baseline and current main commit
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,15 +129,19 @@ jobs:
           test -s dist/sitemap.xml
           test -s dist/platforms.json
           test -s dist/llms.txt
+          test "$(cat dist/site-revision.txt)" = "$GITHUB_SHA"
           node deploy/site/node_modules/wrangler/bin/wrangler.js deploy --config deploy/site/wrangler.jsonc --dry-run
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            node scripts/site-release.ts --publish
+          fi
           # 排队顺序可能与提交顺序不同，旧任务不得覆盖新版。
           head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           # 按完整引用查提交，兼容附注标签和同名分支。
-          tagged=$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits" -f sha="$GITHUB_REF" -F per_page=1 --jq '.[0].sha')
-          if [[ "$head" != "$GITHUB_SHA" || "$tagged" != "$GITHUB_SHA" ]]; then
-            echo "::notice::Tag or main has moved, skipping this deployment"
-            exit 0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tagged=$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits" -f sha="$GITHUB_REF" -F per_page=1 --jq '.[0].sha')
+            test "$tagged" = "$GITHUB_SHA"
           fi
+          test "$head" = "$GITHUB_SHA"
           echo 'current=true' >> "$GITHUB_OUTPUT"
       - name: Deploy the tested site
         if: steps.check.outputs.current == 'true'

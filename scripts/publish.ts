@@ -1,4 +1,5 @@
 import { AwsClient } from 'aws4fetch'
+import { requestWithRetry } from './network-error.ts'
 import { historyKey, parseFeed, summarize } from '../src/lib/feed.ts'
 import { findSeries, type Series, type Target } from '../src/lib/history.ts'
 
@@ -18,19 +19,21 @@ export function r2Uploader(env: NodeJS.ProcessEnv, request = fetch) {
     !secretAccessKey?.trim()
   )
     throw Error('缺少有效的 R2 账户、存储桶或 S3 访问密钥')
-  // 使用支持单桶对象权限的 S3 接口。只签名，失败时交由 --publish 重传。
+  // 只用客户端签名，避免其内置重试与节点策略叠加。
   const client = new AwsClient({ accessKeyId, secretAccessKey, region: 'auto', service: 's3' })
   const base = 'https://' + account + '.r2.cloudflarestorage.com/' + bucket + '/'
   return async (key: string, body: string) => {
-    const signed = await client.sign(base + key, {
-      method: 'PUT',
-      redirect: 'error',
-      signal: AbortSignal.timeout(30000),
-      headers: { 'Content-Type': 'application/json' },
-      body,
+    const { attempt } = await requestWithRetry('R2 上传失败 ' + key, 30000, async (signal) => {
+      const signed = await client.sign(base + key, {
+        method: 'PUT',
+        redirect: 'error',
+        signal,
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      })
+      return request(signed)
     })
-    const response = await request(signed)
-    if (!response.ok) throw Error('R2 上传失败 ' + key + ' HTTP ' + response.status)
+    if (attempt === 2) console.log('R2 上传重试恢复 ' + key)
   }
 }
 

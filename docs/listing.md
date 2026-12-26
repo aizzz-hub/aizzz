@@ -59,7 +59,7 @@ git status --short
 
 ## 3. 合并与发布
 
-按批次整理更新日志，在发布 PR 中核对日期和版本。按需用 `npm version patch --no-git-tag-version --ignore-scripts` 同步包版本和锁文件，已有版本准备提交时不要重复执行。运行 `npm run verify` 和 `npm run test:e2e`。审查改动，提交并推送工作分支后可执行下列命令。
+纯资料 PR 无需修改包版本及锁文件。把更新日志的“未发布”标题整理为“目录更新 · YYYY-MM-DD”，列出本批新增、迁址、纠错或归档。运行 `npm run verify` 和 `npm run test:e2e`。审查改动，提交并推送工作分支后可执行下列命令。
 
 ```bash
 npm run listing -- pr --batch spring
@@ -67,7 +67,7 @@ npm run listing -- pr --batch spring
 
 命令输出 PR 标题和正文，包含来源及关联申请编号。可复制到 GitHub，也可追加 `--send` 创建 PR。工具核对当前工作区、远端同名分支提交，已有同分支 PR 时返回链接。合并时请保留 `Refs #编号`，避免提前关闭申请。
 
-合并后按[主站发布流程](deployment.md#发布新版本)从已验证的主分支发布版本标签。新增、移除或更改检测地址时，再按[检测清单流程](target-releases.md#日常发布)核对变更并签名发布。只改介绍、标签或资源时无需更新检测清单。清单发布后回读失败时先查实际部署版本，禁止盲目重发。
+合并后从已验证的主分支[独立发布目录](deployment.md#独立发布目录)。涉及网站功能时走[软件发布](deployment.md#发布新版本)。新增、移除或更改检测地址时，再按[检测清单流程](target-releases.md#日常发布)核对变更并签名发布。只改介绍、标签或资源时无需更新检测清单。清单发布后回读失败时先查实际部署版本，禁止盲目重发。
 
 ## 4. 验收与回复
 

@@ -152,6 +152,22 @@ test('调度端超时只记缺测，后续目标仍可发布，重传保留缺�
   )
 })
 
+test('Worker 多地址连接超时只记一次缺测，其他复合错误仍中止', async (t) => {
+  const observe = cloudflareProbe(env, [target])
+  const codes = ['ETIMEDOUT', 'ENETUNREACH']
+  t.mock.method(console, 'warn', () => {})
+  const http = t.mock.method(globalThis, 'fetch', async () => {
+    throw new TypeError('fetch failed', {
+      cause: new AggregateError(codes.map((code) => Object.assign(Error(), { code }))),
+    })
+  })
+  assert.equal((await observe(target)).result, 'missing')
+  assert.equal(http.mock.callCount(), 1)
+  codes.push('CERT_HAS_EXPIRED')
+  await assert.rejects(observe(target))
+  assert.equal(http.mock.callCount(), 2)
+})
+
 test('连接超时和读取响应超时可继续，非法 JSON 和其他错误仍中止', async (t) => {
   const observe = cloudflareProbe(env, [target])
   const log = t.mock.method(console, 'warn', () => {})
