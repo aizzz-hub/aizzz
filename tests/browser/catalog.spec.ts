@@ -98,7 +98,7 @@ test('主题可切换，窄屏布局不横向滚动', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /切换浅色/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', /dark|light/)
-  for (const width of [320, 390, 720, 1024, 1320]) {
+  for (const width of [320, 390, 701, 720, 1024, 1320]) {
     await page.setViewportSize({ width, height: 844 })
     for (const name of ['表格视图', '卡片视图']) {
       await page.getByRole('button', { name }).click()
@@ -109,13 +109,32 @@ test('主题可切换，窄屏布局不横向滚动', async ({ page }) => {
     }
   }
 })
+test('手机表格保留长域名和图标', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/#q=router.aionclaw.ai&view=table')
+  const row = page.locator('tbody tr:visible')
+  await expect(row.locator('.avatar')).toBeVisible()
+  const host = row.locator('.host')
+  await expect(host).toHaveText('router.aionclaw.ai')
+  expect(await host.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect(
+    await host.evaluate((el) => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)),
+  ).toBeCloseTo(1, 1)
+})
 test('直接打开的目录无需脚本即可访问官网与详情', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL: baseURL! })
   try {
     await page.goto('/')
     await expect(page.locator('article:visible a.visit').first()).toBeVisible()
-    await page.getByText('查看详情').first().click()
-    await expect(page).toHaveURL(/\/platform\//)
+    const card = page.locator('article[data-id=siliconflow]')
+    await expect(card.locator('.avatar')).toHaveText('硅')
+    await expect(card.locator('.avatar img')).toBeHidden()
+    await card.getByText('查看详情').click()
+    await expect(page).toHaveURL(/\/platform\/siliconflow\//)
+    await expect(page.locator('main .avatar')).toBeVisible()
+    await expect(page.locator('main .avatar')).toHaveText('硅')
+    await expect(page.locator('main .avatar img')).toBeHidden()
+    await expect(page.getByRole('link', { name: /访问 硅基流动/ })).toBeVisible()
     for (const region of ['banner', 'contentinfo'] as const) {
       const brand = page.getByRole(region).getByRole('link', { name: 'AIZZZ 首页' })
       await expect(brand).toBeVisible()
@@ -287,6 +306,29 @@ test('规则页向下滚动后可用键盘回到标题，保留原章节链接',
   await expect(page).toHaveURL(/\/rules\/#monitor$/)
 })
 
+test('平台标识在卡片、速览、表格与详情中一致，加载失败保留文字', async ({ page }) => {
+  await page.goto('/#q=siliconflow.cn')
+  const card = page.locator('article:visible')
+  await expect(card.locator('.avatar img')).toBeVisible()
+  await expect(card.locator('.avatar img')).toHaveAttribute('src', '/logos/siliconflow.svg')
+  await expect(card.locator('.avatar')).toHaveAttribute('aria-hidden', 'true')
+  await card.getByRole('button', { name: '速览 硅基流动' }).click()
+  await expect(page.locator('dialog .avatar img')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: '表格视图' }).click()
+  await expect(page.locator('tbody tr:visible .avatar img')).toBeVisible()
+  await page.getByRole('link', { name: '详情', exact: true }).click()
+  const avatar = page.locator('main .avatar')
+  await expect(avatar.locator('img')).toBeVisible()
+  const size = await avatar.boundingBox()
+  await page.route('**/logos/siliconflow.svg', (route) => route.abort())
+  await page.reload()
+  await expect(avatar.locator('img')).toBeHidden()
+  await expect(avatar).toHaveText('硅')
+  expect(await avatar.boundingBox()).toEqual(size)
+  await expect(page.getByRole('link', { name: /访问 硅基流动/ })).toBeVisible()
+})
+
 test('评测链接直达第三方，免责声明可通过页脚访问', async ({ page }) => {
   await page.goto('/')
   const footer = page.getByRole('contentinfo')
@@ -294,13 +336,21 @@ test('评测链接直达第三方，免责声明可通过页脚访问', async ({
   for (const [name, url] of [
     ['LLMTest', 'https://llmtest.cn/'],
     ['Arena', 'https://arena.ai/'],
+    ['禾维 AI · 中转站实测', 'https://www.hvoyai.com/sites/'],
   ] as const) {
     const link = footer.getByRole('link', { name })
     await expect(link).toHaveAttribute('href', url)
-    await expect(link).toHaveAttribute('rel', /noreferrer/)
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(link).toHaveAttribute('target', '_blank')
   }
-  await footer.getByRole('link', { name: '免责声明' }).click()
-  await expect(page.locator('#tools')).toContainText('密钥')
+  await expect(footer.getByRole('link', { name: '免责声明' })).toHaveAttribute(
+    'href',
+    '/disclaimer/',
+  )
+  await footer.getByRole('link', { name: '使用前须知' }).click()
+  await expect(page).toHaveURL(/\/disclaimer\/#tools$/)
+  await expect(page.locator('#tools')).toContainText('禾维 AI')
+  await expect(page.locator('#tools')).toContainText('生产密钥')
 })
 
 test('带参数的链接和旧分享地址只保存域名', async ({ page }) => {
