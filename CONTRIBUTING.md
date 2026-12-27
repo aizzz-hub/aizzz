@@ -57,6 +57,10 @@
 
 维护者可以用[批量收录工具](docs/listing.md)统一处理 Issue 和主动发现的平台。新建、审批、验收和回复分开执行，公开 PR 仅提交经过审查的资料。
 
+### 补充平台 Logo
+
+Logo 可选，无需修改平台 JSON。请将经过审核的静态 SVG 按稳定 ID 放在 `public/logos/<id>.svg`，不要包含脚本、事件处理器或外部资源。请在[许可说明](docs/licensing.md#平台-logo)记录平台官网、素材出处和再发布依据，并按原许可保留[第三方声明](public/third-party-notices.txt)。仅能在官网看到图片不足以证明可再发布，依据不足时沿用文字图标。
+
 ### 修改代码和文档
 
 使用 Node.js 24 和 npm。阅读 [开发约定](AGENTS.md)，在项目根目录执行以下命令。

@@ -2,6 +2,12 @@
 
 这里按软件版本和目录更新批次记录变化。各平台最近 30 天的观测记录可在[官网](https://aizzz.dev/)的详情页查看。
 
+## [v1.0.5](https://github.com/aizzz-hub/aizzz/tree/v1.0.5) · 2026-12-27
+
+- 卡片、表格、速览和详情新增 AI/ML API、NanoGPT 和硅基流动的 Logo。没有图片或加载失败时保留文字图标，中文和数字开头的平台更容易区分。
+- 页脚新增[禾维 AI · 中转站实测](https://www.hvoyai.com/sites/)，补充第三方测试、广告、费用及密钥风险说明。
+- 修复近 30 天历史把开始观测前的空白日期计为缺测的问题。无记录的日期显示“无样本”，缺测按实际记录的次数统计。
+
 ## 目录更新 · 2026-12-26
 
 - 新增 [OpenGate](https://aizzz.dev/platform/opengate/)、[词元之河 TokenRiver](https://aizzz.dev/platform/tokenriver/) 和[常在AI](https://aizzz.dev/platform/changzai-ai/)。

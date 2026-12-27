@@ -89,7 +89,11 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
         ...e,
         samples:
           e.id === 'unavailable'
-            ? [sample(4, 'ok'), { at: now, result: 'missing' }]
+            ? [
+                { at: now - 5 * hour, result: 'missing' },
+                sample(4, 'ok'),
+                { at: now, result: 'missing' },
+              ]
             : [sample(e.id === 'moved' ? 15 : 1, e.id === 'healthy' ? 'restricted' : 'ok')],
       }))
     await publish(
@@ -226,6 +230,12 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
       await comparison.evaluate((el) => el.getBoundingClientRect().bottom),
     )
     await expect(comparison.locator('.day-info:visible')).toContainText('HTTP 403')
+    await expect(comparison.locator('[data-stats]')).toHaveText(
+      '选择日期查看记录。1 次受限或跳转未计入。',
+    )
+    await expect(comparison.locator('[data-ratio]')).toHaveText('无有效样本')
+    const primary = page.locator('.observations').first()
+    await expect(primary.locator('[data-ratio]')).toHaveText('2 / 3 次可达')
     await expect(page.locator('.observations').first().locator('.status')).toHaveText('官网可达')
     await expect(page.locator('.observations').first().getByText('最近可达')).toBeHidden()
     await expect(comparison.getByText('最近可达')).toBeVisible()
@@ -243,6 +253,16 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(comparisonDays.nth(28)).toBeChecked()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
     await page.screenshot({ path: info.outputPath('history.png'), fullPage: true })
+    await page.goto(base + '/platform/maintenance/')
+    await expect(primary.locator('[data-ratio]')).toHaveText('1 / 1 次可达')
+    await expect(primary.locator('[data-stats]')).toHaveText('选择日期查看记录。')
+    await expect(primary.getByRole('radio', { name: /无样本/ })).toHaveCount(29)
+    await days.first().check()
+    await expect(primary.locator('.day-info:visible')).toContainText('无样本')
+    await page.goto(base + '/platform/moved/')
+    await expect(primary.locator('[data-stats]')).toHaveText(
+      '选择日期查看记录。1 次受限或跳转未计入。',
+    )
     await page.goto(base + '/platform/unavailable/')
     await expect(page.locator('.platform-info')).toContainText('仅检测官网首页')
     await expect(page.locator('.platform-info')).toContainText('不调用模型')
@@ -252,6 +272,10 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(comparison.locator('[data-ratio]')).toHaveText('1 / 1 次可达')
     await expect(comparison.locator('.day-info:visible')).toContainText('1 次缺测')
     await expect(comparison.locator('.day-info:visible')).not.toContainText('无响应')
+    await expect(comparison.locator('[data-stats]')).toContainText('2 次缺测')
+    await comparisonDays.nth(28).check()
+    await expect(comparison.locator('.day-info:visible')).toContainText('1 次可达，1 次缺测')
+    await expect(primary.locator('[data-stats]')).toHaveText('选择日期查看记录。')
     await expect(page.locator('.observations').first().locator('.status')).toHaveText(
       '官网持续异常',
     )

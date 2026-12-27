@@ -14,14 +14,14 @@ function renderDays(section: HTMLElement, samples: Observation[]) {
   const template = section.querySelector('template')!
   let success = 0,
     valid = 0,
-    empty = 0,
+    missing = 0,
     skipped = 0
   const lastDate = beijingTime(samples.at(-1)!.at).slice(0, 10)
   for (const day of days) {
     success += day.success
     valid += day.success + day.failed
     skipped += day.excluded
-    if (day.events.length === day.missing) empty++
+    missing += day.missing
     const label =
       day.date +
       ' · ' +
@@ -39,7 +39,10 @@ function renderDays(section: HTMLElement, samples: Observation[]) {
     input.title = label
     input.setAttribute('aria-label', label)
     input.dataset.day = day.date.slice(8)
-    input.dataset.tone = day.failed ? 'bad' : day.excluded ? 'limit' : day.success ? 'good' : 'none'
+    if (day.failed) input.dataset.tone = 'bad'
+    else if (day.excluded) input.dataset.tone = 'limit'
+    else if (day.success) input.dataset.tone = 'good'
+    else input.dataset.tone = day.missing ? 'missing' : 'none'
     const info = fragment.querySelector('.day-info')!
     info.querySelector('b')!.textContent = label
     for (const sample of day.events.toReversed()) {
@@ -56,7 +59,7 @@ function renderDays(section: HTMLElement, samples: Observation[]) {
   section.querySelector('.ends span:last-child')!.textContent = days.at(-1)!.date.slice(5)
   section.querySelector('[data-stats]')!.textContent =
     '选择日期查看记录。' +
-    (empty ? '近 30 天有 ' + empty + ' 天缺测。' : '') +
+    (missing ? missing + ' 次缺测。' : '') +
     (skipped ? skipped + ' 次受限或跳转未计入。' : '')
   section.querySelector<HTMLElement>('.history')!.hidden = false
 }

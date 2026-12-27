@@ -616,13 +616,19 @@ body:has(dialog[open]) {
     font-size: 12px;
   }
   .directory-table .avatar {
-    display: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    font-size: 12px;
   }
   .directory-table .identity {
-    max-width: 36vw;
+    gap: 6px;
+    width: 38vw;
   }
   .directory-table .host {
     font-size: 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .directory-table .identity strong {
     font-size: 14px;
@@ -656,6 +662,23 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 480px) {
+  .directory-table .identity {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 4px 6px;
+  }
+  .directory-table .identity > span:last-child {
+    display: contents;
+  }
+  .directory-table .identity strong {
+    font-size: 13px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .directory-table .host {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
   .metrics .unit,
   .metrics svg {
     display: none;

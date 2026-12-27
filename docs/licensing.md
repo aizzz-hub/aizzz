@@ -30,6 +30,16 @@ AIZZZ 保留名称、图形标识、字标和相关视觉资产的品牌权益�
 - 独立运营网站请换用自己的品牌。继续以 AIZZZ 名义运营，或把 AIZZZ 标识用作其他产品的品牌，须另获授权。
 - 不得冒充官方站点或暗示不存在的合作、授权或背书。按许可保留项目署名与版权声明不等于以 AIZZZ 名义运营。
 
+## 平台 Logo
+
+以下图标取自 [models.dev 的固定版本](https://github.com/anomalyco/models.dev/tree/52a1fc719525b3fc9a9355c622e6ff684f1cee5e)，按其 [MIT 许可](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/LICENSE)保留[版权和许可声明](../public/third-party-notices.txt)。图标仅用于指认平台，商标归各自权利人所有，不代表合作、认证或推荐。目录的 CC BY 4.0 许可不涵盖这些标志。
+
+| 平台官网 | 素材出处 |
+| --- | --- |
+| [AI/ML API](https://aimlapi.com/) | [aimlapi/logo.svg](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/aimlapi/logo.svg) |
+| [NanoGPT](https://nano-gpt.com/) | [nano-gpt/logo.svg](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/nano-gpt/logo.svg) |
+| [硅基流动](https://www.siliconflow.cn/) | [siliconflow/logo.svg](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/siliconflow/logo.svg) |
+
 ## 第三方组件
 
 依赖项按各自的许可证提供。界面图标来自 [Lucide](https://lucide.dev/)，其中部分源自 Feather。静态站随附[第三方许可声明](../public/third-party-notices.txt)，包括图标、Astro 和浏览器端用于校验检测数据的 Zod。单独打包检测程序时，请随包保留 Zod 和用于上传签名的 aws4fetch 等依赖的许可声明。GitHub 标识用于指向项目协作入口，适用 [GitHub 标识使用政策](https://docs.github.com/en/site-policy/other-site-policies/github-logo-policy)。
