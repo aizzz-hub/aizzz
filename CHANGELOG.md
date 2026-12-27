@@ -2,6 +2,11 @@
 
 这里按软件版本和目录更新批次记录变化。各平台最近 30 天的观测记录可在[官网](https://aizzz.dev/)的详情页查看。
 
+## [v1.0.6](https://github.com/aizzz-hub/aizzz/tree/v1.0.6) · 2026-12-27
+
+- 48 家平台中，44 家展示图形标识。AnyAIGC、CloseAI、I Code Easy 和硅基流动使用文字头像。标识来源见[许可说明](docs/licensing.md#平台-logo)。
+- 卡片、表格、速览和详情统一使用方形标识。横版 Logo 在方框内等比缩放，平台名称保持对齐。图片按需加载，窄屏上的长名称与域名可以换行显示。
+
 ## [v1.0.5](https://github.com/aizzz-hub/aizzz/tree/v1.0.5) · 2026-12-27
 
 - 卡片、表格、速览和详情新增 AI/ML API、NanoGPT 和硅基流动的 Logo。没有图片或加载失败时保留文字图标，中文和数字开头的平台更容易区分。

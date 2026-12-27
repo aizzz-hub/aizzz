@@ -1,5 +1,5 @@
 ---
-import { existsSync } from 'node:fs'
+import { logos } from '../lib/logos'
 import type { RecordEntry } from '../lib/platform'
 import { rotation } from '../lib/directory'
 interface Props {
@@ -8,7 +8,6 @@ interface Props {
 const {
   entry: { id, data },
 } = Astro.props
-const logo = '/logos/' + id + '.svg'
 // 优先用中文或开头的数字，避免多个平台都缩写成 AI 或 AP。
 const initials =
   data.name.match(/^\d{1,2}|\p{Script=Han}/u)?.[0] ||
@@ -30,11 +29,11 @@ const colors = [
 <span class="identity">
   <span
     class="avatar"
+    data-logo={logos.get(id)}
     style={{ '--avatar-bg': colors[rotation('color', id) % colors.length] }}
     aria-hidden="true"
   >
     {initials}
-    {existsSync('public' + logo) && <img src={logo} alt="" hidden onload="this.hidden=false" />}
   </span>
   <span>
     <strong>{data.name}</strong>

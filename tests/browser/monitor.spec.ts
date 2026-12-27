@@ -18,6 +18,11 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     }
     mkdirSync(join(root, 'data/platforms'), { recursive: true })
     mkdirSync(join(root, '.monitor'))
+    writeFileSync(
+      join(root, 'public/logos/healthy.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40"><rect width="160" height="40" fill="blue"/></svg>',
+    )
+    cpSync('public/apple-touch-icon.png', join(root, 'public/logos/limit.png'))
     // 固定在北京凌晨，主节点最近一次在今天，对照节点一小时前的记录仍属于昨天。
     const now = Date.parse(beijingDate(new Date(Date.now() - 24 * hour)) + 'T00:30:00+08:00')
     await page.clock.setFixedTime(now + 1000)
@@ -147,6 +152,22 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(page.locator('.metrics b').first()).toHaveText('7')
     await expect(cards).toHaveCount(7)
     await expect(cards.first()).toHaveAttribute('data-id', 'healthy')
+    const wideLogo = cards.first().locator('.avatar img')
+    await expect(wideLogo).toBeVisible()
+    await expect(wideLogo).toHaveCSS('object-fit', 'contain')
+    expect(await wideLogo.evaluate((img) => img.clientWidth === img.clientHeight)).toBe(true)
+    const offsets = await cards
+      .locator('.identity')
+      .evaluateAll((items) =>
+        items.map(
+          (el) =>
+            el.querySelector('strong')!.getBoundingClientRect().left -
+            el.getBoundingClientRect().left,
+        ),
+      )
+    expect(new Set(offsets).size).toBe(1)
+    await expect(page.locator('article[data-id=moved] .avatar')).toBeVisible()
+    await expect(page.locator('article[data-id=moved] .avatar img')).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
     await page.screenshot({ path: info.outputPath('directory.png') })
     await page.getByRole('searchbox').fill('https://alias.example.org/')
@@ -170,6 +191,8 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(cards).toHaveCount(2)
     await expect(page.locator('#checked-count')).toHaveText('4')
     await page.getByRole('button', { name: '速览 测试 · limit' }).click()
+    await expect(page.locator('dialog .avatar img')).toBeVisible()
+    await expect(page.locator('dialog .avatar img')).toHaveAttribute('src', '/logos/limit.png')
     await expect(page.getByRole('dialog')).toContainText('HTTP 403')
     await expect(page.getByRole('dialog')).toContainText('仅检测官网首页')
     await expect(page.getByRole('dialog')).toContainText('未启用 API 健康检查')
@@ -217,6 +240,7 @@ test('隔离构建验证监测、人工复核、筛选和无脚本归档', async
     await expect(cards.locator('a.visit')).toBeVisible()
     expect(requests.every((path) => path.endsWith('status.json'))).toBe(true)
     await page.goto(base + '/platform/healthy/')
+    await expect(page.locator('main .avatar img')).toHaveAttribute('src', '/logos/healthy.svg')
     await expect(page.locator('.observations')).toHaveCount(3)
     await expect(page.locator('.platform-info')).not.toContainText('仅检测官网首页')
     await expect(page.locator('.platform-info')).toContainText('不验证模型调用')

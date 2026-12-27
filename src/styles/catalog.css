@@ -627,8 +627,6 @@ body:has(dialog[open]) {
   }
   .directory-table .host {
     font-size: 11px;
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
   .directory-table .identity strong {
     font-size: 14px;
@@ -672,8 +670,6 @@ body:has(dialog[open]) {
   }
   .directory-table .identity strong {
     font-size: 13px;
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
   .directory-table .host {
     grid-column: 1 / -1;

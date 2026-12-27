@@ -376,6 +376,7 @@ a[target='_blank']:hover svg:last-child {
   display: flex;
   align-items: center;
   text-align: left;
+  white-space: normal;
   gap: 10px;
   min-width: 0;
 }
@@ -385,9 +386,7 @@ a[target='_blank']:hover svg:last-child {
 .identity strong,
 .host {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .identity strong {
   font-size: 19px;
@@ -412,6 +411,7 @@ a[target='_blank']:hover svg:last-child {
 }
 .avatar img {
   position: absolute;
+  visibility: hidden;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -421,11 +421,17 @@ a[target='_blank']:hover svg:last-child {
   background: white;
   box-shadow: inset 0 0 0 1px #18214920;
 }
-/* 这份横向图形的 SVG 画布已留出四周间距。 */
-.avatar img[src='/logos/siliconflow.svg'] {
-  padding: 0;
+.avatar img.ready {
+  visibility: visible;
 }
-.avatar:has(img:not([hidden])) {
+.avatar img.wordmark {
+  padding: 4%;
+}
+/* 延续字标自带的底色，避免在四周形成第二圈白边。 */
+.avatar img[src='/logos/aionrouter.png'] {
+  background: black;
+}
+.avatar:has(img.ready) {
   background: transparent;
   box-shadow: none;
 }
@@ -480,12 +486,6 @@ a[target='_blank']:hover svg:last-child {
 }
 .platform-info .identity strong {
   font-size: 22px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.platform-info .host {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 .platform-info p {
   margin: 15px 0;

@@ -32,13 +32,62 @@ AIZZZ 保留名称、图形标识、字标和相关视觉资产的品牌权益�
 
 ## 平台 Logo
 
-以下图标取自 [models.dev 的固定版本](https://github.com/anomalyco/models.dev/tree/52a1fc719525b3fc9a9355c622e6ff684f1cee5e)，按其 [MIT 许可](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/LICENSE)保留[版权和许可声明](../public/third-party-notices.txt)。图标仅用于指认平台，商标归各自权利人所有，不代表合作、认证或推荐。目录的 CC BY 4.0 许可不涵盖这些标志。
+### 开源图形
+
+以下图形分别取自 [models.dev](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/LICENSE)、[Lobe Icons](https://github.com/lobehub/lobe-icons/blob/v2.13.0/LICENSE) 和 [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE)，按各自的 MIT 许可保留[版权和许可声明](../public/third-party-notices.txt)。图标仅用于指认平台，商标归各自权利人所有，不代表合作、认证或推荐。目录的 CC BY 4.0 许可不涵盖这些标志。
 
 | 平台官网 | 素材出处 |
 | --- | --- |
 | [AI/ML API](https://aimlapi.com/) | [aimlapi/logo.svg](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/aimlapi/logo.svg) |
 | [NanoGPT](https://nano-gpt.com/) | [nano-gpt/logo.svg](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/nano-gpt/logo.svg) |
-| [硅基流动](https://www.siliconflow.cn/) | [siliconflow/logo.svg](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/siliconflow/logo.svg) |
+| [Kunavo](https://kunavo.com/) | [models.dev · Kunavo](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/kunavo/logo.svg) |
+| [Teapot Router](https://teapotrouter.com/) | [models.dev · Teapot Router](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/teapot-router/logo.svg) |
+| [xxapi](https://xxapi.ai/) | [models.dev · xxapi](https://github.com/anomalyco/models.dev/blob/52a1fc719525b3fc9a9355c622e6ff684f1cee5e/providers/xxapi/logo.svg) |
+| [星槎 API](https://xingcha.cc/)、[YisamaAPI](https://api.yisama.asia/) | 两站使用相似的通用图形，采用 [Lobe Icons · New API](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-png@2.13.0/light/newapi-color.png)，请按域名区分平台 |
+| [即刻AI](https://magic666.top/) | 官网使用飞吻表情，采用 [Microsoft Fluent Emoji 静态图形](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Face%20blowing%20a%20kiss/3D/face_blowing_a_kiss_3d.png) |
+
+### 平台公开标识
+
+以下标识来自平台官网、文档或其引用的资源，只在对应平台的目录条目中用于识别。部分图形经过等比缩放、格式转换或静态呈现。图形权利归原权利人所有，未纳入本站代码和数据的开源许可。来源链接不表示平台已授权第三方再发布。如需更换或移除标识，请通过[信息纠错](https://aizzz.dev/correct/)联系。
+
+| 平台官网 | 标识来源 |
+| --- | --- |
+| [0011.ai](https://3366.ai/) | [品牌图形](https://3366.ai/brand/logo-0011.svg) |
+| [1折AI](https://1zheai.com/) | [与品牌图形对应的站点图标](https://1zheai.com/brand/20261015/favicon.ico) |
+| [36524API](https://36524api.top/) | [品牌图形](https://36524api.top/brand/emblem.png) |
+| [AionRouter](https://router.aionclaw.ai/) | [页首标识](https://router.aionclaw.ai/) |
+| [API 快连](https://apikl.ai/) | [与品牌图形对应的站点图标](https://apikl.ai/favicon.png?v=xinghe1107) |
+| [北洛API](https://beiluoxi.xyz/) | [页面内嵌标识](https://beiluoxi.xyz/home) |
+| [BestRelay](https://bestapirelay.com/) | [品牌图形](https://bestapirelay.com/press/seal.b0cad118c8.svg) |
+| [CDNAI](https://cdnai.org/) | [品牌图形](https://cdnai.org/logo.svg?v=1226) |
+| [常在AI](https://cczz2.xyz/) | [用户站触屏图标](https://cczz2.xyz/user/releases/20261207whalemark1/img/apple-touch-180.png?v=20261207whalemark1) |
+| [Code By AI](https://www.codebyai.net/) | [页面内嵌标识](https://www.codebyai.net/) |
+| [热核算力](https://www.codexhot.com/) | [品牌图形](https://www.codexhot.com/hot-logo.png) |
+| [以太中继](https://yitaizhongji.com/) | [品牌图形](https://yitaizhongji.com/logo.png) |
+| [水果 AI 中转站](https://www.cscxigua.com/) | [品牌图形](https://www.cscxigua.com/assets/fruit-mark-cups.png) |
+| [GPTZZZ](https://gptzzz.ai/) | [站点标识内嵌图形](https://gptzzz.ai/logo.svg) |
+| [KimiSeek](https://kimiseek.app/) | [与品牌图形对应的站点图标](https://kimiseek.app/icon.svg?995ffbfcfb47983c) |
+| [夸父社API](https://kuafushe.cc/) | [页面内嵌标识](https://kuafushe.cc/home) |
+| [微澜 Latentide](https://latentide.com/) | [品牌图形](https://latentide.com/brand-mark.svg) |
+| [LLM Hub](https://www.llmhub.com.cn/) | [品牌图形](https://www.llmhub.com.cn/logo.png) |
+| [LLMPort](https://llmp.cc/) | [品牌图形](https://llmp.cc/guide/home/logo.png?v=brand-20261014) |
+| [NexoToken](https://www.nexotoken.net/) | [页首标识](https://www.nexotoken.net/) |
+| [NiceAI](https://niceai.dev/) | [品牌图形](https://niceai.dev/brand/niceai-mark-v1.svg) |
+| [NX AI](https://nxaiapp.com/) | [品牌图形](https://nxaiapp.com/assets/nx-ai-mark-BzlPL7Jq.png) |
+| [OpenGate](https://opengate.stream/) | [页首标识](https://opengate.stream/) |
+| [千流 API](https://www.plusapi.cn/) | [品牌图形](https://image.zhongzhuan.chat/2026/09/9e22704b83af.png) |
+| [Routeway](https://routeway.ai/) | [官方文档站图标](https://docs.routeway.ai/getting-started/introduction) |
+| [SeedRouter](https://seedrouter.ai/) | [品牌图形](https://seedrouter.ai/brand-mark-v2.png) |
+| [省省AI](https://tokenshengsheng.com/) | [品牌图形](https://tokenshengsheng.com/logo.svg) |
+| [山海渡](https://shferry.com/) | [品牌图形](https://shferry.com/mineral/images/brand.png) |
+| [枢流云 API](https://shuliuyun.com/) | [品牌图形](https://shuliuyun.com/shuliuyun-logo.svg) |
+| [超稳API](https://apiniuma.com/) | [品牌图形](https://lsky.zhongzhuan.chat/i/2025/12/21/694715f67ece8.png) |
+| [骆驼词元 TokenCamel](https://tokencamel.com/) | [与品牌图形对应的站点图标](https://tokencamel.com/brand/favicon.svg) |
+| [词元之河 TokenRiver](https://tokenriver.cn/) | [页面内嵌标识](https://tokenriver.cn/) |
+| [伍六七API](https://vooqi.xyz/) | [页面内嵌标识](https://vooqi.xyz/home) |
+| [Wokey](https://wokey.ai/) | [页面内嵌标识](https://wokey.ai/) |
+| [兴一 XINGYI](https://xingyi888.com/) | [页首标识](https://xingyi888.com/) |
+| [云智API](https://yunzhiapi.cn/) | [与品牌图形对应的站点图标](https://yunzhiapi.cn/favicon.ico) |
 
 ## 第三方组件
 
