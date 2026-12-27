@@ -4,6 +4,7 @@ import { beijingTime, coverage, tier, labels, type State } from '../lib/availabi
 import { refreshBadges, loadFeed, setBadge } from './freshness'
 import { monitorUrl } from '../lib/monitor-url'
 import { renderInfo } from './observations'
+import { loadLogos } from './logos'
 import type { Feed } from '../lib/feed'
 import { pageSize, renderPagination, type Page } from './pagination'
 
@@ -234,6 +235,7 @@ function preview(index: number) {
   current = index
   const template = item.card.querySelector('template')!
   body.replaceChildren(template.content.cloneNode(true))
+  loadLogos(body)
   renderInfo(body.querySelector<HTMLElement>('.platform-info')!, feed, failed)
   document.querySelector('#counter')!.textContent = index + 1 + ' / ' + filtered.length
   previous.disabled = index === 0
@@ -251,6 +253,7 @@ for (const { card, row, id } of entries) {
   button.addEventListener('click', open)
   row.querySelector('.peek')!.addEventListener('click', open)
 }
+loadLogos(document)
 dialog.addEventListener('click', (e) => {
   if (e.target !== dialog) return
   const rect = dialog.getBoundingClientRect()

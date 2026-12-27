@@ -44,6 +44,8 @@ const domain = new URL(homepage).hostname
 
 <script>
   import { loadDetail } from '../../scripts/observations'
+  import { loadLogos } from '../../scripts/logos'
+  loadLogos(document)
   void loadDetail()
   // 只在上一条历史确实是同站目录时使用原生后退，保留筛选、页码和滚动位置。
   // 直达、在新标签打开及旧浏览器仍使用静态链接，详情网址不携带搜索条件。
