@@ -1,0 +1,11 @@
+{
+  "name": "老马API",
+  "description": "提供 Claude、GPT 和 Gemini 模型接口，帮助中心列出 Claude Code、Codex CLI 和 Gemini CLI 的接入方法。",
+  "tags": ["OpenAI 兼容", "Anthropic", "AI 编程"],
+  "homepage": "https://laomaai.xyz/",
+  "resources": [{ "label": "接入教程", "url": "https://laomaai.xyz/help" }],
+  "source": "https://laomaai.xyz/help",
+  "listed": "2026-12-29",
+  "verified": "2026-12-29",
+  "monitor": { "homepage": "https://laomaai.xyz/" }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "小蓝助手 BlueDoAI",
+  "description": "提供 OpenAI 兼容的文本对话接口，可在脚本或第三方客户端中接入 DeepSeek、Kimi、GLM 等模型。",
+  "tags": ["OpenAI 兼容", "多模型聚合"],
+  "homepage": "https://www.bluedoai.com/",
+  "resources": [
+    { "label": "接入文档", "url": "https://www.bluedoai.com/api-access/" },
+    { "label": "模型目录", "url": "https://www.bluedoai.com/model-catalog/" },
+    { "label": "模型广场", "url": "https://www.bluedoai.com/model-plaza" }
+  ],
+  "source": "https://www.bluedoai.com/api-access/",
+  "listed": "2026-12-29",
+  "verified": "2026-12-29",
+  "monitor": { "homepage": "https://www.bluedoai.com/" }
+}
