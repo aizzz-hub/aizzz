@@ -59,6 +59,7 @@ AIZZZ 保留名称、图形标识、字标和相关视觉资产的品牌权益�
 | [API 快连](https://apikl.ai/) | [与品牌图形对应的站点图标](https://apikl.ai/favicon.png?v=xinghe1107) |
 | [北洛API](https://beiluoxi.xyz/) | [页面内嵌标识](https://beiluoxi.xyz/home) |
 | [BestRelay](https://bestapirelay.com/) | [品牌图形](https://bestapirelay.com/press/seal.b0cad118c8.svg) |
+| [小蓝助手 BlueDoAI](https://www.bluedoai.com/) | [页首标识](https://www.bluedoai.com/logo.png) |
 | [CDNAI](https://cdnai.org/) | [品牌图形](https://cdnai.org/logo.svg?v=1226) |
 | [常在AI](https://cczz2.xyz/) | [用户站触屏图标](https://cczz2.xyz/user/releases/20261207whalemark1/img/apple-touch-180.png?v=20261207whalemark1) |
 | [Code By AI](https://www.codebyai.net/) | [页面内嵌标识](https://www.codebyai.net/) |
@@ -68,6 +69,7 @@ AIZZZ 保留名称、图形标识、字标和相关视觉资产的品牌权益�
 | [GPTZZZ](https://gptzzz.ai/) | [站点标识内嵌图形](https://gptzzz.ai/logo.svg) |
 | [KimiSeek](https://kimiseek.app/) | [与品牌图形对应的站点图标](https://kimiseek.app/icon.svg?995ffbfcfb47983c) |
 | [夸父社API](https://kuafushe.cc/) | [页面内嵌标识](https://kuafushe.cc/home) |
+| [老马API](https://laomaai.xyz/) | [页首内嵌标识](https://laomaai.xyz/home) |
 | [微澜 Latentide](https://latentide.com/) | [品牌图形](https://latentide.com/brand-mark.svg) |
 | [LLM Hub](https://www.llmhub.com.cn/) | [品牌图形](https://www.llmhub.com.cn/logo.png) |
 | [LLMPort](https://llmp.cc/) | [品牌图形](https://llmp.cc/guide/home/logo.png?v=brand-20261014) |

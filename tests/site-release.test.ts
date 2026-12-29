@@ -1,4 +1,4 @@
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { execFileSync } from 'node:child_process'
 import { mkdtemp, mkdir, rename, rm, writeFile } from 'node:fs/promises'
@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { directoryChanges, tagPublishesSite } from '../scripts/site-changes.ts'
 
-test('目录发布对照线上提交，允许合批和节点升级，拦截未发布代码、依赖和工作流', async (t) => {
+async function releaseRepo(t: TestContext) {
   const original = process.cwd()
   const dir = await mkdtemp(join(tmpdir(), 'aizzz-release-'))
   process.chdir(dir)
@@ -30,6 +30,64 @@ test('目录发布对照线上提交，允许合批和节点升级，拦截未�
   await mkdir('.github/workflows', { recursive: true })
   await writeFile('package.json', '{"version":"1.0.0"}')
   await writeFile('package-lock.json', '{"version":"1.0.0","packages":{"":{"version":"1.0.0"}}}')
+  return { git, commit }
+}
+
+test('目录发布支持随平台新增、独立更换或移除 Logo，只允许对应平台的普通图片文件', async (t) => {
+  const { git, commit } = await releaseRepo(t)
+  await mkdir('public/logos', { recursive: true })
+  const record = 'data/platforms/first.json'
+  const logo = 'public/logos/first.png'
+  const svg = 'public/logos/first.svg'
+  const notices = 'public/third-party-notices.txt'
+  await writeFile('scripts/site-changes.ts', 'baseline')
+  await writeFile('scripts/site-release.ts', 'baseline')
+  await writeFile(notices, 'licenses')
+  const live = commit()
+  await writeFile(notices, 'unrelated')
+  assert.throws(() => directoryChanges(live, commit()), /请先发布软件版本/)
+  git('checkout', '-q', '--detach', live)
+  await writeFile(record, '{}')
+  await writeFile(logo, 'original')
+  const added = commit()
+  assert.deepEqual(directoryChanges(live, added), [record, logo])
+  await writeFile(logo, 'replacement')
+  const replaced = commit()
+  assert.deepEqual(directoryChanges(added, replaced), [logo])
+  await rename(logo, svg)
+  await writeFile(notices, 'updated')
+  const converted = commit()
+  assert.deepEqual(directoryChanges(replaced, converted), [logo, svg, notices])
+  await rm(svg)
+  const removed = commit()
+  assert.deepEqual(directoryChanges(converted, removed), [svg])
+  await writeFile(logo, 'restored')
+  const restored = commit()
+  assert.deepEqual(directoryChanges(removed, restored), [logo])
+  await rename(record, 'data/platforms/local-only.json')
+  assert.deepEqual(directoryChanges(added, replaced), [logo])
+  await rename('data/platforms/local-only.json', record)
+  const link = git('hash-object', '-w', logo)
+  git('update-index', '--cacheinfo', '120000,' + link + ',' + logo)
+  const linked = git('commit-tree', git('write-tree'), '-p', restored, '-m', 'link')
+  git('restore', '--staged', '--', logo)
+  assert.throws(() => directoryChanges(removed, linked), /Logo/)
+  for (const file of [
+    'public/logos/unknown.png',
+    'public/logos/first.js',
+    'public/favicon.svg',
+    'public/_headers',
+    'scripts/site-changes.ts',
+    'scripts/site-release.ts',
+  ]) {
+    await writeFile(file, 'unrelated')
+    assert.throws(() => directoryChanges(removed, commit()), /Logo|请先发布软件版本/)
+    git('checkout', '-q', '--detach', restored)
+  }
+})
+
+test('目录发布对照线上提交，允许合批和节点升级，拦截未发布代码、依赖和工作流', async (t) => {
+  const { git, commit } = await releaseRepo(t)
   const live = commit()
   assert.deepEqual(directoryChanges(live, live), [])
   assert.throws(() => directoryChanges('main', live), /提交号/)

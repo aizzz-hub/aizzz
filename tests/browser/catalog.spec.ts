@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test, expect } from './local'
 
 if (process.env.RELEASE === 'true') {
@@ -322,14 +322,23 @@ test('规则页向下滚动后可用键盘回到标题，保留原章节链接',
   await expect(page).toHaveURL(/\/rules\/#monitor$/)
 })
 
-test('未配置图形的平台在卡片和表格保留文字头像', async ({ page }) => {
+test('卡片和表格按目录文件展示 Logo，无图时保留文字头像', async ({ page }) => {
+  const files = readdirSync('public/logos')
   await page.goto('/#page=all')
   for (const view of ['卡片视图', '表格视图']) {
     await page.getByRole('button', { name: view }).click()
-    for (const id of ['anyaigc', 'closeai', 'icodeeasy', 'siliconflow']) {
-      const avatar = page.locator(`[data-id="${id}"]:visible .avatar`)
-      await expect(avatar).toHaveText(/\S/)
-      await expect(avatar.locator('img')).toHaveCount(0)
+    const entries = await page.locator('[data-id]:visible').evaluateAll((items) =>
+      items.map((item) => ({
+        id: item.getAttribute('data-id'),
+        fallback: item.querySelector('.avatar')?.textContent,
+        images: Array.from(item.querySelectorAll('.avatar img'), (img) => img.getAttribute('src')),
+      })),
+    )
+    expect(entries.length).toBeGreaterThan(0)
+    for (const { id, fallback, images } of entries) {
+      const file = files.find((name) => name.startsWith(id + '.'))
+      expect(fallback).toMatch(/\S/)
+      expect(images).toEqual(file ? ['/logos/' + file] : [])
     }
   }
 })
@@ -337,30 +346,40 @@ test('未配置图形的平台在卡片和表格保留文字头像', async ({ pa
 test('平台标识在卡片、速览、表格与详情中一致，加载失败保留文字', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/#q=magic666.top')
-  const card = page.locator('article:visible')
+  await page.goto('/#page=all')
+  const card = page.locator('article:visible:has(.avatar[data-logo])').first()
+  // 图片按需加载，第一家有图的平台可能在视口之外。
+  await card.scrollIntoViewIfNeeded()
   await expect(card.locator('.avatar img')).toBeVisible()
-  const src = await card.locator('.avatar img').getAttribute('src')
-  expect(src).toBe('/logos/magic666.png')
+  const id = await card.getAttribute('data-id')
+  const fallback = (await card.locator('.avatar').textContent())!.trim()
+  const homepage = await card.locator('a.visit').getAttribute('href')
+  const src = (await card.locator('.avatar img').getAttribute('src'))!
+  expect(src).toContain('/logos/' + id + '.')
   await expect(card.locator('.avatar')).toHaveAttribute('aria-hidden', 'true')
-  await card.getByRole('button', { name: '速览 即刻AI' }).click()
+  await card.getByRole('button', { name: /速览/ }).click()
   await expect(page.locator('dialog .avatar img')).toBeVisible()
-  await expect(page.locator('dialog .avatar img')).toHaveAttribute('src', src!)
+  await expect(page.locator('dialog .avatar img')).toHaveAttribute('src', src)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: '表格视图' }).click()
-  await expect(page.locator('tbody tr:visible .avatar img')).toBeVisible()
-  await page.getByRole('link', { name: '详情', exact: true }).click()
+  const row = page.locator(`tbody tr[data-id="${id}"]`)
+  await row.scrollIntoViewIfNeeded()
+  await expect(row.locator('.avatar img')).toBeVisible()
+  await expect(row.locator('.avatar img')).toHaveAttribute('src', src)
+  await row.getByRole('link', { name: '详情', exact: true }).click()
   const avatar = page.locator('main .avatar')
+  await expect(avatar.locator('img')).toHaveAttribute('src', src)
   await expect(avatar.locator('img')).toBeVisible()
   const size = await avatar.boundingBox()
   expect(size!.width).toBe(size!.height)
   await page.route('**' + src, (route) => route.abort())
   await page.reload()
   await expect(avatar.locator('img')).toBeHidden()
-  await expect(avatar).toHaveText('即')
+  await expect(avatar).toHaveText(fallback)
   expect(await avatar.boundingBox()).toEqual(size)
   expect(errors).toEqual([])
-  await expect(page.getByRole('link', { name: /访问 即刻AI/ })).toBeVisible()
+  await expect(page.locator('main a.visit')).toBeVisible()
+  await expect(page.locator('main a.visit')).toHaveAttribute('href', homepage!)
 })
 
 test('评测链接直达第三方，免责声明可通过页脚访问', async ({ page }) => {

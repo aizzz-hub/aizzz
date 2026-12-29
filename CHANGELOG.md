@@ -2,6 +2,11 @@
 
 这里按软件版本和目录更新批次记录变化。各平台最近 30 天的观测记录可在[官网](https://aizzz.dev/)的详情页查看。
 
+## [v1.0.7](https://github.com/aizzz-hub/aizzz/tree/v1.0.7) · 2026-12-29
+
+- 新增 [小蓝助手 BlueDoAI](https://aizzz.dev/platform/bluedoai/) 和 [老马API](https://aizzz.dev/platform/laomaai/)，收录平台增至 50 家。两家均提供接入文档和平台标识。
+- 平台 Logo 可随收录资料一起发布，也可以单独补充、更换或移除，无需升级软件版本。
+
 ## [v1.0.6](https://github.com/aizzz-hub/aizzz/tree/v1.0.6) · 2026-12-27
 
 - 48 家平台中，44 家展示图形标识。AnyAIGC、CloseAI、I Code Easy 和硅基流动使用文字头像。标识来源见[许可说明](docs/licensing.md#平台-logo)。
